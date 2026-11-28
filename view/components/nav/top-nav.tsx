@@ -170,7 +170,7 @@ const TopNav = () => {
           {isHome && (
             <MenuItem onClick={handleBackgroundToggleClick}>
               <BackgroundIcon fontSize="small" sx={{ marginRight: '1.25ch' }} />
-              {isPsych ? 'Starry' : 'Psychedelic'} background
+              {isPsych ? 'Outer space' : 'Psychedelic'}
             </MenuItem>
           )}
 
