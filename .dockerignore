@@ -10,3 +10,5 @@ dev-dist/
 .vscode/
 logs/
 *.log
+playwright-report/
+test-results/

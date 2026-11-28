@@ -1,0 +1,27 @@
+name: portfolio-e2e
+
+services:
+  web:
+    build:
+      context: ..
+      target: e2e
+    ports:
+      - '3310:3310'
+    environment:
+      NODE_ENV: production
+      SERVER_PORT: 3310
+      REDIS_HOST: cache
+      REDIS_PORT: 6379
+      # Set by e2e/run-e2e.ts from e2e/lib/data.ts so specs and server agree
+      SLOTS_PIN: ${E2E_SLOTS_PIN:?run through e2e/run-e2e.ts}
+    depends_on:
+      cache:
+        condition: service_healthy
+
+  cache:
+    image: redis:7.4.1
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli ping | grep PONG']
+      interval: 1s
+      timeout: 3s
+      retries: 30
