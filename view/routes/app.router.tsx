@@ -8,6 +8,10 @@ import HomePage from '../pages/home-page';
 import PageNotFound from '../pages/page-not-found';
 import Ripples from '../pages/ripples/ripples';
 import DrawPage from '../pages/draw-page';
+import SlotsPage from '../pages/slots-page';
+
+// Secret page: intentionally not linked anywhere in the app
+const SLOTS_PATH = 'jackpot';
 
 const appRouter = createBrowserRouter([
   {
@@ -38,6 +42,10 @@ const appRouter = createBrowserRouter([
       {
         path: 'draw',
         element: <DrawPage />,
+      },
+      {
+        path: SLOTS_PATH,
+        element: <SlotsPage />,
       },
       {
         path: '*',
