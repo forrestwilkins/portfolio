@@ -6,7 +6,7 @@ use wasm_bindgen::{closure::Closure, prelude::*, JsCast};
 use web_sys::{window, CanvasRenderingContext2d, HtmlCanvasElement, Window};
 
 const STAR_COUNT: usize = 22;
-const PEAK_ALPHA: f64 = 0.8;
+const PEAK_ALPHA: f64 = 0.7;
 const FLASH_FRACTION: f64 = 0.6;
 
 const RAY_SCALE: f64 = 5.0;
@@ -26,17 +26,17 @@ const RING_SCALE: f64 = 3.2;
 const RING_ALPHA: f64 = 0.2;
 
 const FLICKER_SHARE: f64 = 0.4;
-const FLICKER_DEPTH: f64 = 0.3;
+const FLICKER_DEPTH: f64 = 0.2;
 
 const DIAGONAL_SHARE: f64 = 0.7;
 const RING_SHARE: f64 = 0.6;
 
 const RING_COUNT: usize = 3;
-const RING_RIPPLE_SPEED: f64 = 0.45;
+const RING_RIPPLE_SPEED: f64 = 0.28;
 
-const HUE_SPEED: f64 = 40.0;
+const HUE_SPEED: f64 = 24.0;
 const SPIN_SHARE: f64 = 0.6;
-const MAX_SPIN: f64 = 0.9;
+const MAX_SPIN: f64 = 0.5;
 
 type AnimationCallback = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
 
@@ -210,12 +210,12 @@ fn build_stars(seed: f64) -> Vec<Star> {
                 has_diagonals: hash(index.wrapping_add(salt), 7) < DIAGONAL_SHARE,
                 has_ring: hash(index.wrapping_add(salt), 8) < RING_SHARE,
                 flicker_speed: if hash(index.wrapping_add(salt), 9) < FLICKER_SHARE {
-                    1.5 + hash(index.wrapping_add(salt), 10) * 2.5
+                    0.8 + hash(index.wrapping_add(salt), 10) * 1.4
                 } else {
                     0.0
                 },
                 phase: hash(index.wrapping_add(salt), 4),
-                flash_period: 9.0 + hash(index.wrapping_add(salt), 5) * 13.0,
+                flash_period: 12.0 + hash(index.wrapping_add(salt), 5) * 16.0,
             }
         })
         .collect()

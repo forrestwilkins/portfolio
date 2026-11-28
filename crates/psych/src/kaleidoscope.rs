@@ -4,42 +4,42 @@ use web_sys::{CanvasRenderingContext2d, Document, HtmlCanvasElement, ImageData};
 const MIN_CELL_SIZE: f64 = 5.0;
 const MAX_CELLS: f64 = 30_000.0;
 
-const MAX_ALPHA_DARK: f64 = 0.62;
-const MAX_ALPHA_LIGHT: f64 = 0.45;
+const MAX_ALPHA_DARK: f64 = 0.52;
+const MAX_ALPHA_LIGHT: f64 = 0.38;
 
 const BLOBS_ACROSS: f64 = 2.4;
 const OCTAVES: usize = 3;
 
 const WARP_STRENGTH: f64 = 0.9;
-const WARP_BREATH: f64 = 0.55;
-const WARP_BREATH_SPEED: f64 = 0.35;
+const WARP_BREATH: f64 = 0.4;
+const WARP_BREATH_SPEED: f64 = 0.18;
 const WARP_OCTAVES: usize = 2;
 
 const RIDGE_MIX: f64 = 0.5;
 
 const KALEIDO_SEGMENTS: f64 = 6.0;
-const KALEIDO_SPIN: f64 = 0.05;
-const ZOOM_PULSE: f64 = 0.18;
-const ZOOM_SPEED: f64 = 0.21;
+const KALEIDO_SPIN: f64 = 0.03;
+const ZOOM_PULSE: f64 = 0.14;
+const ZOOM_SPEED: f64 = 0.11;
 
 const BAND_FREQUENCY: f64 = 14.0;
-const BAND_SPEED: f64 = 1.6;
+const BAND_SPEED: f64 = 0.7;
 const BAND_DENSITY_TWIST: f64 = 9.0;
-const BAND_MIX: f64 = 0.45;
+const BAND_MIX: f64 = 0.35;
 
 const HUE_SPREAD: f64 = 2.2;
 const HUE_RADIAL: f64 = 0.9;
-const HUE_SPEED: f64 = 0.06;
+const HUE_SPEED: f64 = 0.035;
 
 const DUST_CHANCE: f64 = 0.04;
-const DUST_BOOST: f64 = 2.4;
+const DUST_BOOST: f64 = 1.8;
 
 const NOISE_FLOOR: f64 = 0.2;
 const NOISE_SPAN: f64 = 0.4;
 const CONTRAST: f64 = 1.2;
-const BRIGHTNESS_LEVELS: f64 = 10.0;
+const BRIGHTNESS_LEVELS: f64 = 16.0;
 
-const DRIFT_SPEED: f64 = 0.05;
+const DRIFT_SPEED: f64 = 0.03;
 const UPDATE_INTERVAL_MS: f64 = 33.0;
 
 const SATURATION_DARK: f64 = 0.9;
