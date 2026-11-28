@@ -34,7 +34,7 @@ Conventions:
 
 - Prefer one React component per file. When a feature needs multiple related components, place them in a dedicated folder and split each component into its own file, with shared non-component helpers in separate utility files.
 - Within React components, generally declare state hooks first, then other hooks, then derived state and values.
-- Build new UI with Tailwind and shadcn/ui components (style `new-york`, see `components.json`). Some existing UI still uses MUI; do not add new MUI usage.
+- Prefer Tailwind and shadcn/ui components for new UI (style `new-york`, see `components.json`). Some existing UI, such as the top nav and theme, still uses MUI.
 - Add shadcn/ui components to `components/ui` in the same format as the existing ones. Theme colors are CSS variables in `styles/globals.css` with light and dark values.
 - For animation, use Tailwind transitions and `tw-animate-css` utilities. Use canvas with `requestAnimationFrame` for visual pieces, as the existing canvas pages do. Do not add another animation library.
 - `vite.config.ts` exposes `process.env` to the client, so never read secrets from view code. Check them on the server instead.
