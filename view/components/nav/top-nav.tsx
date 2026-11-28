@@ -53,8 +53,8 @@ const TopNav = () => {
   const modeToggleText = isDarkMode ? 'Light mode' : 'Dark mode';
   const PauseIcon = isCanvasPaused ? PlayArrow : Pause;
 
-  const isPsychedelic = homeBackground === 'psychedelic';
-  const BackgroundIcon = isPsychedelic ? AutoAwesome : InvertColors;
+  const isPsych = homeBackground === 'psych';
+  const BackgroundIcon = isPsych ? AutoAwesome : InvertColors;
 
   const handleModeToggleClick =
     (mode: 'light' | 'dark' | 'system' = isDarkMode ? 'light' : 'dark') =>
@@ -70,7 +70,7 @@ const TopNav = () => {
   };
 
   const handleBackgroundToggleClick = () => {
-    setHomeBackground(isPsychedelic ? 'stars' : 'psychedelic');
+    setHomeBackground(isPsych ? 'stars' : 'psych');
     setAnchorEl(null);
   };
 
@@ -170,7 +170,7 @@ const TopNav = () => {
           {isHome && (
             <MenuItem onClick={handleBackgroundToggleClick}>
               <BackgroundIcon fontSize="small" sx={{ marginRight: '1.25ch' }} />
-              {isPsychedelic ? 'Starry' : 'Psychedelic'} background
+              {isPsych ? 'Starry' : 'Psychedelic'} background
             </MenuItem>
           )}
 

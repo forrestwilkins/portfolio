@@ -42,8 +42,8 @@ files by the backend.
 ## Refresh the home page WebAssembly
 
 The home page backgrounds are compiled from `crates/stars` (which pulls in
-`crates/nebula`) and `crates/psychedelic` into the committed packages at
-`view/wasm/stars_pkg` and `view/wasm/psychedelic_pkg`, which the frontend
+`crates/nebula`) and `crates/psych` into the committed packages at
+`view/wasm/stars_pkg` and `view/wasm/psych_pkg`, which the frontend
 artifact build consumes as ordinary source. It is the one artifact that needs a local
 Rust toolchain rather than Docker:
 

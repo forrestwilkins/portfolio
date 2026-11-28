@@ -1,0 +1,15 @@
+{
+  "name": "psych",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "psych_bg.wasm",
+    "psych.js",
+    "psych.d.ts"
+  ],
+  "main": "psych.js",
+  "types": "psych.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

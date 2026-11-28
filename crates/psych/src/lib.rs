@@ -66,7 +66,7 @@ struct State {
 }
 
 #[wasm_bindgen]
-pub struct Psychedelic {
+pub struct Psych {
     window: Window,
     _state: Rc<RefCell<State>>,
     animation: AnimationCallback,
@@ -75,13 +75,13 @@ pub struct Psychedelic {
 }
 
 #[wasm_bindgen]
-impl Psychedelic {
+impl Psych {
     #[wasm_bindgen(constructor)]
     pub fn new(
         canvas: HtmlCanvasElement,
         dark_mode: bool,
         seed: f64,
-    ) -> Result<Psychedelic, JsValue> {
+    ) -> Result<Psych, JsValue> {
         let window = window().ok_or_else(|| JsValue::from_str("window unavailable"))?;
         let ctx = canvas
             .get_context("2d")?
@@ -125,7 +125,7 @@ impl Psychedelic {
 
         if reduced_motion {
             render(&state, 0.0);
-            return Ok(Psychedelic {
+            return Ok(Psych {
                 window,
                 _state: state,
                 animation,
@@ -156,7 +156,7 @@ impl Psychedelic {
             *frame_id.borrow_mut() = Some(id);
         }
 
-        Ok(Psychedelic {
+        Ok(Psych {
             window,
             _state: state,
             animation,
@@ -176,7 +176,7 @@ impl Psychedelic {
     }
 }
 
-impl Drop for Psychedelic {
+impl Drop for Psych {
     fn drop(&mut self) {
         self.stop();
         self.animation.borrow_mut().take();

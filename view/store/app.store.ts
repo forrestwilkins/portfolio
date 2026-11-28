@@ -1,13 +1,13 @@
 import { create } from 'zustand';
 
-export type HomeBackground = 'stars' | 'psychedelic';
+export type HomeBackground = 'stars' | 'psych';
 
 const HOME_BACKGROUND_KEY = 'homeBackground';
 
 const readHomeBackground = (): HomeBackground => {
   try {
     const stored = localStorage.getItem(HOME_BACKGROUND_KEY);
-    return stored === 'psychedelic' ? stored : 'stars';
+    return stored === 'psych' ? stored : 'stars';
   } catch {
     return 'stars';
   }

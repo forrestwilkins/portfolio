@@ -1,15 +1,15 @@
-/* @ts-self-types="./psychedelic.d.ts" */
+/* @ts-self-types="./psych.d.ts" */
 
-export class Psychedelic {
+export class Psych {
     __destroy_into_raw() {
         const ptr = this.__wbg_ptr;
         this.__wbg_ptr = 0;
-        PsychedelicFinalization.unregister(this);
+        PsychFinalization.unregister(this);
         return ptr;
     }
     free() {
         const ptr = this.__destroy_into_raw();
-        wasm.__wbg_psychedelic_free(ptr, 0);
+        wasm.__wbg_psych_free(ptr, 0);
     }
     /**
      * @param {HTMLCanvasElement} canvas
@@ -17,19 +17,19 @@ export class Psychedelic {
      * @param {number} seed
      */
     constructor(canvas, dark_mode, seed) {
-        const ret = wasm.psychedelic_new(canvas, dark_mode, seed);
+        const ret = wasm.psych_new(canvas, dark_mode, seed);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
         this.__wbg_ptr = ret[0];
-        PsychedelicFinalization.register(this, this.__wbg_ptr, this);
+        PsychFinalization.register(this, this.__wbg_ptr, this);
         return this;
     }
     stop() {
-        wasm.psychedelic_stop(this.__wbg_ptr);
+        wasm.psych_stop(this.__wbg_ptr);
     }
 }
-if (Symbol.dispose) Psychedelic.prototype[Symbol.dispose] = Psychedelic.prototype.free;
+if (Symbol.dispose) Psych.prototype[Symbol.dispose] = Psych.prototype.free;
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
@@ -207,12 +207,12 @@ function __wbg_get_imports() {
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [F64], shim_idx: 9, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__hadbd3b6705547ece);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__hade804c33f21600f);
             return ret;
         },
         __wbindgen_generic_0000000000000002: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 7, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h17361379e48dfe46);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__hfd96c394442f14ec);
             return ret;
         },
         __wbindgen_generic_0000000000000003: function(arg0, arg1) {
@@ -232,21 +232,21 @@ function __wbg_get_imports() {
     };
     return {
         __proto__: null,
-        "./psychedelic_bg.js": import0,
+        "./psych_bg.js": import0,
     };
 }
 
-function wasm_bindgen__convert__closures_____invoke__h17361379e48dfe46(arg0, arg1) {
-    wasm.wasm_bindgen__convert__closures_____invoke__h17361379e48dfe46(arg0, arg1);
+function wasm_bindgen__convert__closures_____invoke__hfd96c394442f14ec(arg0, arg1) {
+    wasm.wasm_bindgen__convert__closures_____invoke__hfd96c394442f14ec(arg0, arg1);
 }
 
-function wasm_bindgen__convert__closures_____invoke__hadbd3b6705547ece(arg0, arg1, arg2) {
-    wasm.wasm_bindgen__convert__closures_____invoke__hadbd3b6705547ece(arg0, arg1, arg2);
+function wasm_bindgen__convert__closures_____invoke__hade804c33f21600f(arg0, arg1, arg2) {
+    wasm.wasm_bindgen__convert__closures_____invoke__hade804c33f21600f(arg0, arg1, arg2);
 }
 
-const PsychedelicFinalization = (typeof FinalizationRegistry === 'undefined')
+const PsychFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
-    : new FinalizationRegistry(ptr => wasm.__wbg_psychedelic_free(ptr, 1));
+    : new FinalizationRegistry(ptr => wasm.__wbg_psych_free(ptr, 1));
 
 function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();
@@ -427,7 +427,7 @@ async function __wbg_init(module_or_path) {
     }
 
     if (module_or_path === undefined) {
-        module_or_path = new URL('psychedelic_bg.wasm', import.meta.url);
+        module_or_path = new URL('psych_bg.wasm', import.meta.url);
     }
     const imports = __wbg_get_imports();
 

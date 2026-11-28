@@ -49,7 +49,7 @@ Each is a small Rust crate compiled to WebAssembly into its own package:
 
 - Starfield (default): `crates/stars`, which pulls in `crates/nebula`, built to
   `view/wasm/stars_pkg`
-- Psychedelic: `crates/psychedelic`, built to `view/wasm/psychedelic_pkg`
+- Psychedelic: `crates/psych`, built to `view/wasm/psych_pkg`
 
 The generated packages are committed, so neither the Vite build nor the
 deployment image needs a Rust toolchain.

@@ -1,7 +1,7 @@
 /* tslint:disable */
 /* eslint-disable */
 
-export class Psychedelic {
+export class Psych {
     free(): void;
     [Symbol.dispose](): void;
     constructor(canvas: HTMLCanvasElement, dark_mode: boolean, seed: number);
@@ -12,11 +12,11 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
-    readonly __wbg_psychedelic_free: (a: number, b: number) => void;
-    readonly psychedelic_new: (a: any, b: number, c: number) => [number, number, number];
-    readonly psychedelic_stop: (a: number) => void;
-    readonly wasm_bindgen__convert__closures_____invoke__hadbd3b6705547ece: (a: number, b: number, c: number) => void;
-    readonly wasm_bindgen__convert__closures_____invoke__h17361379e48dfe46: (a: number, b: number) => void;
+    readonly __wbg_psych_free: (a: number, b: number) => void;
+    readonly psych_new: (a: any, b: number, c: number) => [number, number, number];
+    readonly psych_stop: (a: number) => void;
+    readonly wasm_bindgen__convert__closures_____invoke__hade804c33f21600f: (a: number, b: number, c: number) => void;
+    readonly wasm_bindgen__convert__closures_____invoke__hfd96c394442f14ec: (a: number, b: number) => void;
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;

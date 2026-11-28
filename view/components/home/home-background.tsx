@@ -15,11 +15,11 @@ interface AnimationPackage {
 const loadPackage = async (
   background: HomeBackground,
 ): Promise<AnimationPackage> => {
-  if (background === 'psychedelic') {
-    const wasm = await import('../../wasm/psychedelic_pkg/psychedelic.js');
+  if (background === 'psych') {
+    const wasm = await import('../../wasm/psych_pkg/psych.js');
     return {
       default: wasm.default,
-      create: (...args) => new wasm.Psychedelic(...args),
+      create: (...args) => new wasm.Psych(...args),
     };
   }
   const wasm = await import('../../wasm/stars_pkg/stars.js');

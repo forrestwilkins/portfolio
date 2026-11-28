@@ -8,7 +8,7 @@ set -euo pipefail
 #   scripts/check-artifacts.sh check [target...]   # fails if stale
 #   scripts/check-artifacts.sh write [target...]   # records the fingerprint
 #
-# Targets: stars, psychedelic, server, client. `wasm` expands to both WASM
+# Targets: stars, psych, server, client. `wasm` expands to both WASM
 # packages. Default is all of them.
 
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -32,7 +32,7 @@ common=(package.json package-lock.json .npmrc tsconfig.json .dockerignore)
 mode="${1:-check}"
 case "$mode" in
   check|write) [[ $# -gt 0 ]] && shift ;;
-  *) echo "Usage: check-artifacts.sh [check|write] [wasm|stars|psychedelic|server|client ...]" >&2; exit 1 ;;
+  *) echo "Usage: check-artifacts.sh [check|write] [wasm|stars|psych|server|client ...]" >&2; exit 1 ;;
 esac
 targets=("$@")
 [[ ${#targets[@]} -eq 0 ]] && targets=(wasm server client)
@@ -40,7 +40,7 @@ targets=("$@")
 expanded=()
 for target in "${targets[@]}"; do
   if [[ "$target" == wasm ]]; then
-    expanded+=(stars psychedelic)
+    expanded+=(stars psych)
   else
     expanded+=("$target")
   fi
@@ -54,9 +54,9 @@ for target in "${targets[@]}"; do
       sum="$(fingerprint crates/stars crates/nebula)"
       rebuild="npm run wasm:build"
       ;;
-    psychedelic)
-      dir="view/wasm/psychedelic_pkg"
-      sum="$(fingerprint crates/psychedelic)"
+    psych)
+      dir="view/wasm/psych_pkg"
+      sum="$(fingerprint crates/psych)"
       rebuild="npm run wasm:build"
       ;;
     server)
