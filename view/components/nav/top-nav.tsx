@@ -22,7 +22,7 @@ import {
   useColorScheme,
 } from '@mui/material';
 import { MouseEvent, useState } from 'react';
-import { useLocation, useMatch, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useIsDarkMode } from '../../hooks/shared.hooks';
 import { ripplesRef } from '../../pages/ripples/ripples.refs';
 import useAppStore from '../../store/app.store';
@@ -43,7 +43,6 @@ const TopNav = () => {
   const isDarkMode = useIsDarkMode();
   const location = useLocation();
   const navigate = useNavigate();
-  const isSlots = useMatch('/jackpot');
 
   const isHome = location.pathname === '/';
   const isDraw = location.pathname === '/draw';
@@ -106,11 +105,7 @@ const TopNav = () => {
     <>
       {!isHome && (
         <Box position="fixed" left="12px" top="12px" zIndex={10} display="flex">
-          <Button
-            variant="contained"
-            onClick={() => navigate('/')}
-            sx={isSlots ? { color: 'common.white' } : undefined}
-          >
+          <Button variant="contained" onClick={() => navigate('/')}>
             Home
           </Button>
         </Box>
@@ -118,11 +113,6 @@ const TopNav = () => {
 
       <Box position="fixed" right="12px" top="12px" zIndex={10} display="flex">
         <IconButton
-          sx={
-            isSlots
-              ? { '& .MuiSvgIcon-root': { color: 'common.white' } }
-              : undefined
-          }
           onClick={(e: MouseEvent<HTMLButtonElement>) =>
             setAnchorEl(e.currentTarget)
           }

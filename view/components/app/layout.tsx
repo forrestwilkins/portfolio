@@ -20,7 +20,7 @@ const Layout = ({ children, sx }: Props) => {
 
   const renderContent = () => (
     <>
-      <TopNav />
+      {!isSlots && <TopNav />}
       {children}
     </>
   );
