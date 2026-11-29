@@ -57,12 +57,12 @@ class SlotsService {
     return token;
   }
 
-  async hasAccess(token: string | undefined) {
+  async loadAuthorizedReels(token: string | undefined) {
     const pin = process.env.SLOTS_PIN;
-    return !!token && !!pin && cacheService.hasKey(accessKey(token, pin));
-  }
+    if (!token || !pin || !(await cacheService.hasKey(accessKey(token, pin)))) {
+      return null;
+    }
 
-  async loadReels() {
     const slots = await contentService.getSection('slots');
     const config =
       slots && typeof slots === 'object'

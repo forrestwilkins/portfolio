@@ -30,30 +30,31 @@ const storeAccessToken = (token: string | null) => {
 const SlotsPage = () => {
   const [pin, setPin] = useState('');
   const [reels, setReels] = useState<SlotReels | null>(null);
-  const [storedToken] = useState(readAccessToken);
-  const [isRestoring, setIsRestoring] = useState(!!storedToken);
+  const [accessToken, setAccessToken] = useState(readAccessToken);
+  const [isLoadingReels, setIsLoadingReels] = useState(!!accessToken);
   const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!storedToken) {
+    if (!accessToken) {
       return;
     }
 
     const controller = new AbortController();
-    const restoreAccess = async () => {
+    const loadReels = async () => {
       try {
         const result = await fetch('/api/slots/reels', {
-          headers: { Authorization: `Bearer ${storedToken}` },
+          headers: { Authorization: `Bearer ${accessToken}` },
           signal: controller.signal,
         });
         if (controller.signal.aborted) {
           return;
         }
         if (result.status === 401) {
-          if (readAccessToken() === storedToken) {
+          if (readAccessToken() === accessToken) {
             storeAccessToken(null);
           }
+          setAccessToken(null);
           return;
         }
         if (!result.ok) {
@@ -65,22 +66,22 @@ const SlotsPage = () => {
         }
       } catch {
         if (!controller.signal.aborted) {
-          setError('Could not restore access. Try refreshing.');
+          setError('Could not load the reels. Try refreshing.');
         }
       } finally {
         if (!controller.signal.aborted) {
-          setIsRestoring(false);
+          setIsLoadingReels(false);
         }
       }
     };
 
-    void restoreAccess();
+    void loadReels();
     return () => controller.abort();
-  }, [storedToken]);
+  }, [accessToken]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!pin || isChecking) {
+    if (!pin || isChecking || isLoadingReels) {
       return;
     }
     setIsChecking(true);
@@ -100,11 +101,11 @@ const SlotsPage = () => {
         setError('Slots are unavailable. Try again.');
         return;
       }
-      const { reels, token }: { reels: SlotReels; token: string } =
-        await result.json();
+      const { token }: { token: string } = await result.json();
       storeAccessToken(token);
       setPin('');
-      setReels(reels);
+      setIsLoadingReels(true);
+      setAccessToken(token);
     } catch {
       setError('Something went wrong. Try again.');
     } finally {
@@ -114,7 +115,7 @@ const SlotsPage = () => {
 
   return (
     <main className="slots-scene grid min-h-svh place-items-center px-3 py-16">
-      {isRestoring ? (
+      {isLoadingReels ? (
         <p role="status">Checking access…</p>
       ) : reels ? (
         <SlotsGame reels={reels} />

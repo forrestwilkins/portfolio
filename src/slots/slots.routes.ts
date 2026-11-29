@@ -16,9 +16,8 @@ slotsRouter.post('/unlock', express.json(), async (req, res) => {
   }
 
   try {
-    const reels = await slotsService.loadReels();
     const token = await slotsService.issueAccessToken();
-    res.json({ unlocked: true, reels, token });
+    res.json({ unlocked: true, token });
   } catch {
     res.status(503).json({ unlocked: false });
   }
@@ -27,12 +26,12 @@ slotsRouter.post('/unlock', express.json(), async (req, res) => {
 slotsRouter.get('/reels', async (req, res) => {
   const token = getBearerToken(req.headers.authorization);
   try {
-    if (!(await slotsService.hasAccess(token))) {
+    const reels = await slotsService.loadAuthorizedReels(token);
+    if (!reels) {
       res.status(401).json({ unlocked: false });
       return;
     }
 
-    const reels = await slotsService.loadReels();
     res.json({ unlocked: true, reels });
   } catch {
     res.status(503).json({ unlocked: false });

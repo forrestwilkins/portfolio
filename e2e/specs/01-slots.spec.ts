@@ -16,6 +16,7 @@ test('slots page stays locked until the correct PIN is entered', async ({
   await expect(pinInput).toBeVisible();
   await expect(unlockButton).toBeDisabled();
   await expect(spinButton).toBeHidden();
+  await expect(page.getByRole('group')).toHaveCount(0);
 
   await pinInput.fill('000000');
   await unlockButton.click();
@@ -35,6 +36,72 @@ test('slots page stays locked until the correct PIN is entered', async ({
 
   await expect(spinButton).toBeVisible();
   await expect(pinInput).toBeHidden();
+});
+
+test('the slots API returns YAML reels only with a valid slots token', async ({
+  request,
+}) => {
+  const unlockPath = '/api/slots/unlock';
+  const reelsPath = '/api/slots/reels';
+  const rejectedUnlock = await request.post(unlockPath, {
+    data: { pin: '000000' },
+  });
+  expect(rejectedUnlock.status()).toBe(401);
+  expect(await rejectedUnlock.json()).toEqual({ unlocked: false });
+
+  const unlock = await request.post(unlockPath, { data: { pin: SLOTS_PIN } });
+  expect(unlock.status()).toBe(200);
+  const credentials = await unlock.json();
+  expect(credentials).toEqual({ unlocked: true, token: expect.any(String) });
+
+  const withoutToken = await request.get(reelsPath);
+  expect(withoutToken.status()).toBe(401);
+  expect(await withoutToken.json()).toEqual({ unlocked: false });
+
+  const anonymous = await request.post('/api/auth');
+  const { token: anonymousToken } = await anonymous.json();
+  const withAnonymousToken = await request.get(reelsPath, {
+    headers: { Authorization: `Bearer ${anonymousToken}` },
+  });
+  expect(withAnonymousToken.status()).toBe(401);
+  expect(await withAnonymousToken.json()).toEqual({ unlocked: false });
+
+  const authorizedReels = await request.get(reelsPath, {
+    headers: { Authorization: `Bearer ${credentials.token}` },
+  });
+  expect(authorizedReels.status()).toBe(200);
+  expect(authorizedReels.headers()['cache-control']).toBe('no-store');
+  expect(await authorizedReels.json()).toEqual({
+    unlocked: true,
+    reels: fixtureReels,
+  });
+});
+
+test('slots stay locked when the reels request is unauthorized after PIN verification', async ({
+  page,
+}) => {
+  await page.route('**/api/slots/reels', (route) => {
+    const headers = route.request().headers();
+    delete headers.authorization;
+    return route.continue({ headers });
+  });
+  await page.goto(SLOTS_PATH);
+
+  const pinInput = page.getByLabel('Enter PIN');
+  await pinInput.fill(SLOTS_PIN);
+  const [rejectedReels] = await Promise.all([
+    page.waitForResponse((response) =>
+      response.url().endsWith('/api/slots/reels'),
+    ),
+    page.getByRole('button', { name: 'Unlock' }).click(),
+  ]);
+  expect(rejectedReels.status()).toBe(401);
+
+  await expect(pinInput).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Spin', exact: true }),
+  ).toBeHidden();
+  await expect(page.getByRole('group')).toHaveCount(0);
 });
 
 test('slots access survives reload and a return visit with a valid token', async ({
@@ -58,10 +125,6 @@ test('slots access survives reload and a return visit with a valid token', async
   expect(accessToken).toBeTruthy();
   expect(anonymousToken).toBeTruthy();
   expect(accessToken).not.toBe(anonymousToken);
-
-  const withoutToken = await page.request.get('/api/slots/reels');
-  expect(withoutToken.status()).toBe(401);
-  expect(await withoutToken.json()).toEqual({ unlocked: false });
 
   await page.reload();
   await expect(spinButton).toBeVisible();
