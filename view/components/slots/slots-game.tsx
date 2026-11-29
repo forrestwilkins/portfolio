@@ -3,6 +3,7 @@ import { Button } from '../ui/button';
 import SlotReel from './slot-reel';
 import SlotTimer from './slot-timer';
 import SlotsCard from './slots-card';
+import { parseTimerDuration } from './timer-duration';
 
 export interface SlotGameConfig {
   title: string;
@@ -16,13 +17,6 @@ interface Spin {
   pending: number[];
 }
 
-const timerDurations = new Map([
-  ['15 seconds', 15],
-  ['30 seconds', 30],
-  ['45 seconds', 45],
-  ['1 minute', 60],
-]);
-
 const SlotsGame = ({ title, reels }: SlotGameConfig) => {
   const [spin, setSpin] = useState<Spin | null>(null);
   const isSpinning = !!spin?.pending.length;
@@ -31,7 +25,7 @@ const SlotsGame = ({ title, reels }: SlotGameConfig) => {
       ? reels.map(({ options }, index) => options[spin.result[index]])
       : [];
   const duration = results
-    .map((result) => timerDurations.get(result))
+    .map(parseTimerDuration)
     .find((seconds) => seconds !== undefined);
 
   const stopReel = useCallback((index: number) => {

@@ -269,8 +269,12 @@ test('all three reels show their configured labels and spin results', async ({
       value,
     );
   }
-  await expect(page.getByRole('status')).toHaveText(expectedResult.join(', '));
-  await expect(page.getByRole('region', { name: 'Timer' })).toHaveCount(0);
+  await expect(
+    page.getByRole('region', { name: fixtureTitle }).getByRole('status'),
+  ).toHaveText(expectedResult.join(', '));
+  await expect(
+    page.getByRole('region', { name: 'Timer' }).getByRole('timer'),
+  ).toHaveText('30:00');
 
   await expect
     .poll(async () => (await getSpinSnapshots(page)).at(-1))
@@ -307,10 +311,10 @@ test('a supported result unlocks a timer that chimes once on expiry', async ({
 }) => {
   const options = [
     '15 seconds',
-    '30 seconds',
-    '45 seconds',
-    '1 minute',
-    'Skip',
+    '5 Seconds',
+    '1 second to blink',
+    '2 minutes',
+    'About 5 seconds',
   ];
   await page.route('**/api/slots/reels', async (route) => {
     const response = await route.fetch();
@@ -386,7 +390,7 @@ test('a supported result unlocks a timer that chimes once on expiry', async ({
   await spin.click();
   await expect(readout).toHaveText('0:15');
   await expect(card.getByRole('status')).toBeEmpty();
-  for (const [index, expected] of ['0:30', '0:45', '1:00'].entries()) {
+  for (const [index, expected] of ['0:05', '0:01', '2:00'].entries()) {
     await page.evaluate(
       (value) => {
         Math.random = () => value;
