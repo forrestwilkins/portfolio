@@ -36,6 +36,14 @@ const SlotsPage = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const previousTitle = document.title;
+    document.title = 'Jackpot';
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!accessToken) {
       return;
     }
@@ -122,6 +130,7 @@ const SlotsPage = () => {
       ) : (
         <form
           onSubmit={handleSubmit}
+          autoComplete="off"
           className="slots-lock flex w-full max-w-72 flex-col gap-3 rounded-xl border p-5"
         >
           <label
@@ -132,9 +141,13 @@ const SlotsPage = () => {
           </label>
           <Input
             id="slots-pin"
-            type="password"
-            inputMode="numeric"
+            type="text"
+            inputMode="text"
             autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
             autoFocus
             value={pin}
             aria-invalid={!!error}

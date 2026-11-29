@@ -14,6 +14,13 @@ test('slots page stays locked until the correct PIN is entered', async ({
   const spinButton = page.getByRole('button', { name: 'Spin', exact: true });
 
   await expect(pinInput).toBeVisible();
+  await expect(page).toHaveTitle('Jackpot');
+  await expect(pinInput).toHaveAttribute('type', 'text');
+  await expect(pinInput).toHaveAttribute('inputmode', 'text');
+  await expect(pinInput).toHaveAttribute('autocomplete', 'off');
+  await expect(pinInput).toHaveAttribute('autocapitalize', 'none');
+  await expect(pinInput).toHaveAttribute('autocorrect', 'off');
+  await expect(pinInput).toHaveAttribute('spellcheck', 'false');
   await expect(unlockButton).toBeDisabled();
   await expect(spinButton).toBeHidden();
   await expect(page.getByRole('group')).toHaveCount(0);
@@ -31,11 +38,15 @@ test('slots page stays locked until the correct PIN is entered', async ({
     ),
   ).toBeNull();
 
-  await pinInput.fill(SLOTS_PIN);
-  await unlockButton.click();
+  await pinInput.pressSequentially(SLOTS_PIN);
+  await pinInput.press('Enter');
 
   await expect(spinButton).toBeVisible();
   await expect(pinInput).toBeHidden();
+  await expect(page).toHaveTitle('Jackpot');
+
+  await page.goto('/');
+  await expect(page).toHaveTitle('forrest wilkins');
 });
 
 test('the slots API returns YAML reels only with a valid slots token', async ({
