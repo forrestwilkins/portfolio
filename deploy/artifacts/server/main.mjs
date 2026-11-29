@@ -61255,7 +61255,7 @@ var SlotsService = class {
       return null;
     }
     const slots = await content_service_default.getSection("slots");
-    const { title = "Jackpot", reels } = slots && typeof slots === "object" ? slots : {};
+    const { title = "Slots", reels } = slots && typeof slots === "object" ? slots : {};
     if (!isText(title) || !Array.isArray(reels) || reels.length !== 3 || !reels.every(isReel)) {
       throw new Error("Invalid slots configuration");
     }

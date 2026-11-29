@@ -317,6 +317,16 @@
   padding: clamp(0.875rem, 2.4vw, 1.125rem) clamp(1rem, 3.7vw, 2rem);
 }
 
+.slots-timer-burst {
+  position: absolute;
+  z-index: -1;
+  inset: -2.5rem 0;
+  inline-size: 100%;
+  block-size: calc(100% + 5rem);
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
 .slots-timer-title {
   color: #e1ceff;
   font-family: var(--font-mono);

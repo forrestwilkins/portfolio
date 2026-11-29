@@ -372,7 +372,14 @@ test('a supported result unlocks a timer that chimes once on expiry', async ({
   await expect(readout).toHaveText('0:00');
   await expect(card.getByRole('status')).toHaveText('Time’s up');
   await expect.poll(() => oscillatorStarts.length).toBe(3);
-  await page.clock.fastForward(5000);
+  const burst = page.locator('.slots-timer-burst');
+  await expect(burst).toBeAttached();
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(1000);
+      return burst.count();
+    })
+    .toBe(0);
   expect(oscillatorStarts).toHaveLength(3);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });

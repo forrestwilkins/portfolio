@@ -41,6 +41,50 @@ export class SlotsScene {
     }
 }
 if (Symbol.dispose) SlotsScene.prototype[Symbol.dispose] = SlotsScene.prototype.free;
+
+export class TimerBurst {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        TimerBurstFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_timerburst_free(ptr, 0);
+    }
+    /**
+     * @param {number} seconds
+     * @returns {boolean}
+     */
+    draw(seconds) {
+        const ret = wasm.timerburst_draw(this.__wbg_ptr, seconds);
+        return ret !== 0;
+    }
+    /**
+     * @param {HTMLCanvasElement} canvas
+     * @param {number} seed
+     */
+    constructor(canvas, seed) {
+        const ret = wasm.timerburst_new(canvas, seed);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        this.__wbg_ptr = ret[0];
+        TimerBurstFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * @param {number} css_width
+     * @param {number} css_height
+     * @param {number} origin_x
+     * @param {number} origin_y
+     */
+    resize(css_width, css_height, origin_x, origin_y) {
+        wasm.timerburst_resize(this.__wbg_ptr, css_width, css_height, origin_x, origin_y);
+    }
+}
+if (Symbol.dispose) TimerBurst.prototype[Symbol.dispose] = TimerBurst.prototype.free;
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
@@ -50,6 +94,9 @@ function __wbg_get_imports() {
         },
         __wbg___wbindgen_throw_5d9e815e6fdf150f: function(arg0, arg1) {
             throw new Error(getStringFromWasm0(arg0, arg1));
+        },
+        __wbg_clearRect_60e914c5e35403c7: function(arg0, arg1, arg2, arg3, arg4) {
+            arg0.clearRect(arg1, arg2, arg3, arg4);
         },
         __wbg_createElement_b9024dc5ba95ac27: function() { return handleError(function (arg0, arg1, arg2) {
             const ret = arg0.createElement(getStringFromWasm0(arg1, arg2));
@@ -169,6 +216,9 @@ function __wbg_get_imports() {
 const SlotsSceneFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_slotsscene_free(ptr, 1));
+const TimerBurstFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_timerburst_free(ptr, 1));
 
 function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();

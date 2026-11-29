@@ -1,3 +1,6 @@
+mod burst;
+
+pub use burst::TimerBurst;
 use nebula::Nebula;
 use std::f64::consts::TAU;
 use wasm_bindgen::{prelude::*, JsCast};
@@ -23,7 +26,7 @@ struct Star {
     color: &'static str,
 }
 
-fn sample(seed: &mut u32) -> f64 {
+pub(crate) fn sample(seed: &mut u32) -> f64 {
     *seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
     (*seed >> 8) as f64 / 16_777_216.0
 }

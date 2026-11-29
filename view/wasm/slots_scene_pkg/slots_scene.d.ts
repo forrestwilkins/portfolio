@@ -9,14 +9,26 @@ export class SlotsScene {
     resize(css_width: number, css_height: number): void;
 }
 
+export class TimerBurst {
+    free(): void;
+    [Symbol.dispose](): void;
+    draw(seconds: number): boolean;
+    constructor(canvas: HTMLCanvasElement, seed: number);
+    resize(css_width: number, css_height: number, origin_x: number, origin_y: number): void;
+}
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_slotsscene_free: (a: number, b: number) => void;
+    readonly __wbg_timerburst_free: (a: number, b: number) => void;
     readonly slotsscene_draw: (a: number, b: number) => [number, number];
     readonly slotsscene_new: (a: any) => [number, number, number];
     readonly slotsscene_resize: (a: number, b: number, c: number) => void;
+    readonly timerburst_draw: (a: number, b: number) => number;
+    readonly timerburst_new: (a: any, b: number) => [number, number, number];
+    readonly timerburst_resize: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../ui/button';
 import SlotsCard from './slots-card';
+import TimerBurst from './timer-burst';
 
 const playChime = (audio: AudioContext) => {
   const start = audio.currentTime;
@@ -24,7 +25,10 @@ const playChime = (audio: AudioContext) => {
 const SlotTimer = ({ duration }: { duration: number }) => {
   const [deadline, setDeadline] = useState<number | null>(null);
   const [remaining, setRemaining] = useState(duration);
+  const [celebrating, setCelebrating] = useState(false);
   const audioRef = useRef<AudioContext | null>(null);
+  const readoutRef = useRef<HTMLParagraphElement>(null);
+  const finishCelebration = useCallback(() => setCelebrating(false), []);
   const running = deadline !== null;
 
   useEffect(() => {
@@ -48,6 +52,9 @@ const SlotTimer = ({ duration }: { duration: number }) => {
       if (secondsLeft === 0) {
         document.removeEventListener('visibilitychange', update);
         setDeadline(null);
+        setCelebrating(
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        );
         if (audioRef.current) {
           playChime(audioRef.current);
         }
@@ -67,6 +74,7 @@ const SlotTimer = ({ duration }: { duration: number }) => {
 
   const startTimer = () => {
     setRemaining(duration);
+    setCelebrating(false);
     setDeadline(Date.now() + duration * 1000);
 
     try {
@@ -82,9 +90,12 @@ const SlotTimer = ({ duration }: { duration: number }) => {
 
   return (
     <SlotsCard
-      className="slots-timer flex items-center justify-between gap-3"
+      className="slots-timer relative isolate flex items-center justify-between gap-3"
       aria-labelledby="slots-timer-title"
     >
+      {celebrating && (
+        <TimerBurst originRef={readoutRef} onDone={finishCelebration} />
+      )}
       <div>
         <div className="flex flex-wrap items-baseline gap-x-2">
           <h2 id="slots-timer-title" className="slots-timer-title">
@@ -95,6 +106,7 @@ const SlotTimer = ({ duration }: { duration: number }) => {
           </p>
         </div>
         <p
+          ref={readoutRef}
           role="timer"
           aria-label="Time remaining"
           className="slots-timer-time"
