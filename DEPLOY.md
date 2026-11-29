@@ -10,8 +10,10 @@ docker compose up -d --build
 curl --fail http://127.0.0.1:${SERVER_PORT}/api/health
 ```
 
-The VPS build only copies `deploy/artifacts` into a `node:24.20.0-alpine`
-image. It never runs `npm ci`, `tsc`, `eslint`, `babel`, or `vite`.
+The production Docker build checks the backend, frontend, and home page
+WebAssembly artifacts against their sources. A stale or missing artifact stops
+the build and prints the command to rebuild it. The runtime image packages the
+verified files from `deploy/artifacts`.
 
 Do not run `docker compose down --volumes`; Redis uses a named volume.
 

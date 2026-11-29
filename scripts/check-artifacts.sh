@@ -14,16 +14,17 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
 
-sha() {
-  if command -v sha256sum >/dev/null 2>&1; then sha256sum; else shasum -a 256; fi
-}
+sha=(shasum -a 256)
+if command -v sha256sum >/dev/null 2>&1; then
+  sha=(sha256sum)
+fi
 
 fingerprint() {
   find "$@" \
     \( -name node_modules -o -name target -o -name __pycache__ \) -prune -o \
     -type f ! -name .DS_Store ! -name '*.tsbuildinfo' ! -name .source-checksum \
     -print0 \
-    | LC_ALL=C sort -z | xargs -0 shasum -a 256 | sha | cut -d ' ' -f 1
+    | LC_ALL=C sort -z | xargs -0 "${sha[@]}" | "${sha[@]}" | cut -d ' ' -f 1
 }
 
 # Shared build inputs; a change to any of these invalidates every artifact
@@ -51,22 +52,26 @@ for target in "${targets[@]}"; do
   case "$target" in
     stars)
       dir="view/wasm/stars_pkg"
+      output="stars_bg.wasm"
       sum="$(fingerprint crates/stars crates/nebula)"
       rebuild="npm run wasm:build"
       ;;
     psych)
       dir="view/wasm/psych_pkg"
+      output="psych_bg.wasm"
       sum="$(fingerprint crates/psych)"
       rebuild="npm run wasm:build"
       ;;
     server)
       dir="deploy/artifacts/server"
+      output="main.mjs"
       sum="$(fingerprint src tsconfig.src.json eslint.config.js \
               deploy/Dockerfile.backend-artifact "${common[@]}")"
       rebuild="npm run build:server-artifact"
       ;;
     client)
       dir="deploy/artifacts/frontend-dist"
+      output="index.html"
       sum="$(fingerprint view vite.config.ts tsconfig.src.json tsconfig.view.json \
               eslint.config.js deploy/Dockerfile.frontend-artifact "${common[@]}")"
       rebuild="npm run build:client-artifact"
@@ -79,7 +84,7 @@ for target in "${targets[@]}"; do
     mkdir -p "$dir"
     printf '%s\n' "$sum" > "$file"
     echo "recorded $target"
-  elif [[ ! -f "$file" || "$(cat "$file")" != "$sum" ]]; then
+  elif [[ ! -s "$dir/$output" || ! -f "$file" || "$(cat "$file")" != "$sum" ]]; then
     echo "The $target artifact is stale or missing. Run: $rebuild" >&2
     exit 1
   fi

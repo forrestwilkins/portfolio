@@ -34,6 +34,20 @@ COPY --from=source-builder /app/dist ./dist
 
 CMD [ "node", "/app/dist/main.mjs" ]
 
+FROM debian:bookworm-slim AS artifacts-verified
+
+WORKDIR /app
+
+COPY package.json package-lock.json .npmrc .dockerignore ./
+COPY tsconfig.json tsconfig.src.json tsconfig.view.json eslint.config.js vite.config.ts ./
+COPY scripts/check-artifacts.sh ./scripts/check-artifacts.sh
+COPY src ./src
+COPY view ./view
+COPY --exclude=**/target crates ./crates
+COPY deploy ./deploy
+
+RUN bash scripts/check-artifacts.sh
+
 # Runtime image built from the artifacts in deploy/artifacts. Both artifacts
 # are produced locally with `npm run build:artifacts`, so this build only
 # copies files and never installs dependencies or compiles anything.
@@ -43,7 +57,7 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
-COPY deploy/artifacts/server/main.mjs ./dist/main.mjs
-COPY deploy/artifacts/frontend-dist ./dist/view
+COPY --from=artifacts-verified /app/deploy/artifacts/server/main.mjs ./dist/main.mjs
+COPY --from=artifacts-verified /app/deploy/artifacts/frontend-dist ./dist/view
 
 CMD [ "node", "/app/dist/main.mjs" ]
