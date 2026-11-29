@@ -10,8 +10,12 @@ const fixturePath = path.resolve(
   'fixtures/content.yaml',
 );
 
-export const fixtureReels: SlotReel[] = parse(readFileSync(fixturePath, 'utf8'))
-  .slots.reels;
+export const {
+  title: fixtureTitle,
+  reels: fixtureReels,
+}: { title: string; reels: SlotReel[] } = parse(
+  readFileSync(fixturePath, 'utf8'),
+).slots;
 
 export const STUBBED_RANDOM = 0.75;
 

@@ -61249,17 +61249,20 @@ var SlotsService = class {
     );
     return token;
   }
-  async loadAuthorizedReels(token) {
+  async loadAuthorizedGame(token) {
     const pin = process.env.SLOTS_PIN;
     if (!token || !pin || !await cache_service_default.hasKey(accessKey(token, pin))) {
       return null;
     }
     const slots = await content_service_default.getSection("slots");
-    const config3 = slots && typeof slots === "object" ? slots.reels : void 0;
-    if (!Array.isArray(config3) || config3.length !== 3 || !config3.every(isReel)) {
-      throw new Error("Invalid slot reels");
+    const { title = "Jackpot", reels } = slots && typeof slots === "object" ? slots : {};
+    if (!isText(title) || !Array.isArray(reels) || reels.length !== 3 || !reels.every(isReel)) {
+      throw new Error("Invalid slots configuration");
     }
-    return config3.map(({ label, options }) => ({ label, options }));
+    return {
+      title: title.trim(),
+      reels: reels.map(({ label, options }) => ({ label, options }))
+    };
   }
 };
 var slotsService = new SlotsService();
@@ -61286,12 +61289,12 @@ slotsRouter.post("/unlock", import_express4.default.json(), async (req, res) => 
 slotsRouter.get("/reels", async (req, res) => {
   const token = getBearerToken(req.headers.authorization);
   try {
-    const reels = await slots_service_default.loadAuthorizedReels(token);
-    if (!reels) {
+    const game = await slots_service_default.loadAuthorizedGame(token);
+    if (!game) {
       res.status(401).json({ unlocked: false });
       return;
     }
-    res.json({ unlocked: true, reels });
+    res.json({ unlocked: true, ...game });
   } catch {
     res.status(503).json({ unlocked: false });
   }

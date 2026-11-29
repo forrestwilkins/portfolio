@@ -1,6 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SLOTS_PATH, SLOTS_PIN } from '../lib/data';
-import { fixtureReels, STUBBED_RANDOM, stubbedSpinResult } from '../lib/reels';
+import {
+  fixtureReels,
+  fixtureTitle,
+  STUBBED_RANDOM,
+  stubbedSpinResult,
+} from '../lib/reels';
 
 const slotsAccessTokenKey = 'slotsAccessToken';
 
@@ -43,7 +48,8 @@ test('slots page stays locked until the correct PIN is entered', async ({
 
   await expect(spinButton).toBeVisible();
   await expect(pinInput).toBeHidden();
-  await expect(page).toHaveTitle('Jackpot');
+  await expect(page.getByRole('heading', { name: fixtureTitle })).toBeVisible();
+  await expect(page).toHaveTitle(fixtureTitle);
 
   await page.goto('/');
   await expect(page).toHaveTitle('forrest wilkins');
@@ -84,6 +90,7 @@ test('the slots API returns YAML reels only with a valid slots token', async ({
   expect(authorizedReels.headers()['cache-control']).toBe('no-store');
   expect(await authorizedReels.json()).toEqual({
     unlocked: true,
+    title: fixtureTitle,
     reels: fixtureReels,
   });
 });
@@ -140,6 +147,7 @@ test('slots access survives reload and a return visit with a valid token', async
   await page.reload();
   await expect(spinButton).toBeVisible();
   await expect(page.getByLabel('Enter PIN')).toBeHidden();
+  await expect(page).toHaveTitle(fixtureTitle);
 
   await page.close();
   const returningPage = await context.newPage();

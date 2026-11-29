@@ -57,27 +57,31 @@ class SlotsService {
     return token;
   }
 
-  async loadAuthorizedReels(token: string | undefined) {
+  async loadAuthorizedGame(token: string | undefined) {
     const pin = process.env.SLOTS_PIN;
     if (!token || !pin || !(await cacheService.hasKey(accessKey(token, pin)))) {
       return null;
     }
 
     const slots = await contentService.getSection('slots');
-    const config =
+    const { title = 'Jackpot', reels } =
       slots && typeof slots === 'object'
-        ? (slots as Record<string, unknown>).reels
-        : undefined;
+        ? (slots as Record<string, unknown>)
+        : {};
 
     if (
-      !Array.isArray(config) ||
-      config.length !== 3 ||
-      !config.every(isReel)
+      !isText(title) ||
+      !Array.isArray(reels) ||
+      reels.length !== 3 ||
+      !reels.every(isReel)
     ) {
-      throw new Error('Invalid slot reels');
+      throw new Error('Invalid slots configuration');
     }
 
-    return config.map(({ label, options }) => ({ label, options }));
+    return {
+      title: title.trim(),
+      reels: reels.map(({ label, options }) => ({ label, options })),
+    };
   }
 }
 

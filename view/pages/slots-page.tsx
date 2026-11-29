@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
-import SlotsGame, { type SlotReels } from '../components/slots/slots-game';
+import SlotsGame, { type SlotGameConfig } from '../components/slots/slots-game';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { cn } from '../utils/shared.utils';
@@ -29,19 +29,21 @@ const storeAccessToken = (token: string | null) => {
 
 const SlotsPage = () => {
   const [pin, setPin] = useState('');
-  const [reels, setReels] = useState<SlotReels | null>(null);
+  const [game, setGame] = useState<SlotGameConfig | null>(null);
   const [accessToken, setAccessToken] = useState(readAccessToken);
-  const [isLoadingReels, setIsLoadingReels] = useState(!!accessToken);
+  const [isLoadingGame, setIsLoadingGame] = useState(!!accessToken);
   const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const pageTitle = game?.title ?? 'Jackpot';
+
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = 'Jackpot';
+    document.title = pageTitle;
     return () => {
       document.title = previousTitle;
     };
-  }, []);
+  }, [pageTitle]);
 
   useEffect(() => {
     if (!accessToken) {
@@ -49,7 +51,7 @@ const SlotsPage = () => {
     }
 
     const controller = new AbortController();
-    const loadReels = async () => {
+    const loadGame = async () => {
       try {
         const result = await fetch('/api/slots/reels', {
           headers: { Authorization: `Bearer ${accessToken}` },
@@ -68,28 +70,28 @@ const SlotsPage = () => {
         if (!result.ok) {
           throw new Error('Slots are unavailable');
         }
-        const { reels }: { reels: SlotReels } = await result.json();
+        const { title, reels }: SlotGameConfig = await result.json();
         if (!controller.signal.aborted) {
-          setReels(reels);
+          setGame({ title, reels });
         }
       } catch {
         if (!controller.signal.aborted) {
-          setError('Could not load the reels. Try refreshing.');
+          setError('Could not load the game. Try refreshing.');
         }
       } finally {
         if (!controller.signal.aborted) {
-          setIsLoadingReels(false);
+          setIsLoadingGame(false);
         }
       }
     };
 
-    void loadReels();
+    void loadGame();
     return () => controller.abort();
   }, [accessToken]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!pin || isChecking || isLoadingReels) {
+    if (!pin || isChecking || isLoadingGame) {
       return;
     }
     setIsChecking(true);
@@ -112,7 +114,7 @@ const SlotsPage = () => {
       const { token }: { token: string } = await result.json();
       storeAccessToken(token);
       setPin('');
-      setIsLoadingReels(true);
+      setIsLoadingGame(true);
       setAccessToken(token);
     } catch {
       setError('Something went wrong. Try again.');
@@ -123,10 +125,10 @@ const SlotsPage = () => {
 
   return (
     <main className="slots-scene grid min-h-svh place-items-center px-3 py-16">
-      {isLoadingReels ? (
+      {isLoadingGame ? (
         <p role="status">Checking access…</p>
-      ) : reels ? (
-        <SlotsGame reels={reels} />
+      ) : game ? (
+        <SlotsGame title={game.title} reels={game.reels} />
       ) : (
         <form
           onSubmit={handleSubmit}

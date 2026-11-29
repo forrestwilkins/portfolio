@@ -20,12 +20,14 @@ file in the repository root. Each top-level key holds the content for one
 feature. Compose mounts `content` read-only at runtime.
 
 To enable the slot machine, set `SLOTS_PIN` in `.env` and add a `slots` key to
-`content/content.yaml`. Under it, `reels` is a YAML list of three entries in
-display order. Each entry needs a text `label` and a nonempty list of text
-`options`:
+`content/content.yaml`. The optional `title` sets the marquee and browser tab
+after unlocking and defaults to `Jackpot`. The `reels` key is a YAML list of
+three entries in display order. Each entry needs a text `label` and a nonempty
+list of text `options`:
 
 ```yaml
 slots:
+  title: Jackpot
   reels:
     - label: Style
       options:

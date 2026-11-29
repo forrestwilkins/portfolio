@@ -2,7 +2,10 @@ import { useCallback, useState } from 'react';
 import { Button } from '../ui/button';
 import SlotReel from './slot-reel';
 
-export type SlotReels = { label: string; options: string[] }[];
+export interface SlotGameConfig {
+  title: string;
+  reels: { label: string; options: string[] }[];
+}
 
 interface Spin {
   previous: number[] | null;
@@ -10,7 +13,7 @@ interface Spin {
   pending: number[];
 }
 
-const SlotsGame = ({ reels }: { reels: SlotReels }) => {
+const SlotsGame = ({ title, reels }: SlotGameConfig) => {
   const [spin, setSpin] = useState<Spin | null>(null);
   const isSpinning = !!spin?.pending.length;
 
@@ -42,8 +45,8 @@ const SlotsGame = ({ reels }: { reels: SlotReels }) => {
   return (
     <section className="slots-cabinet w-full" aria-labelledby="slots-title">
       <header className="slots-marquee">
-        <h1 id="slots-title" className="slots-title">
-          Jackpot
+        <h1 id="slots-title" className="slots-title wrap-anywhere">
+          {title}
         </h1>
       </header>
       <div className="slots-reel-bezel">
