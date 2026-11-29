@@ -61249,11 +61249,11 @@ var SlotsService = class {
     );
     return token;
   }
-  async hasAccess(token) {
+  async loadAuthorizedReels(token) {
     const pin = process.env.SLOTS_PIN;
-    return !!token && !!pin && cache_service_default.hasKey(accessKey(token, pin));
-  }
-  async loadReels() {
+    if (!token || !pin || !await cache_service_default.hasKey(accessKey(token, pin))) {
+      return null;
+    }
     const slots = await content_service_default.getSection("slots");
     const config3 = slots && typeof slots === "object" ? slots.reels : void 0;
     if (!Array.isArray(config3) || config3.length !== 3 || !config3.every(isReel)) {
@@ -61277,9 +61277,8 @@ slotsRouter.post("/unlock", import_express4.default.json(), async (req, res) => 
     return;
   }
   try {
-    const reels = await slots_service_default.loadReels();
     const token = await slots_service_default.issueAccessToken();
-    res.json({ unlocked: true, reels, token });
+    res.json({ unlocked: true, token });
   } catch {
     res.status(503).json({ unlocked: false });
   }
@@ -61287,11 +61286,11 @@ slotsRouter.post("/unlock", import_express4.default.json(), async (req, res) => 
 slotsRouter.get("/reels", async (req, res) => {
   const token = getBearerToken(req.headers.authorization);
   try {
-    if (!await slots_service_default.hasAccess(token)) {
+    const reels = await slots_service_default.loadAuthorizedReels(token);
+    if (!reels) {
       res.status(401).json({ unlocked: false });
       return;
     }
-    const reels = await slots_service_default.loadReels();
     res.json({ unlocked: true, reels });
   } catch {
     res.status(503).json({ unlocked: false });
