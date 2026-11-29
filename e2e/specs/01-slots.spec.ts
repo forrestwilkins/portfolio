@@ -17,9 +17,15 @@ test('slots page stays locked until the correct PIN is entered', async ({
   const pinInput = page.getByLabel('Enter PIN');
   const unlockButton = page.getByRole('button', { name: 'Unlock' });
   const spinButton = page.getByRole('button', { name: 'Spin', exact: true });
+  const icons = page.locator('head link[rel="icon"]');
 
   await expect(pinInput).toBeVisible();
   await expect(page).toHaveTitle('Jackpot');
+  await expect(icons).toHaveCount(1);
+  await expect(icons).toHaveAttribute('href', '/jackpot.ico');
+  const favicon = await page.request.get('/jackpot.ico');
+  await expect(favicon).toBeOK();
+  expect(favicon.headers()['content-type']).toMatch(/^image\//);
   await expect(pinInput).toHaveAttribute('type', 'text');
   await expect(pinInput).toHaveAttribute('inputmode', 'text');
   await expect(pinInput).toHaveAttribute('autocomplete', 'off');
@@ -50,9 +56,17 @@ test('slots page stays locked until the correct PIN is entered', async ({
   await expect(pinInput).toBeHidden();
   await expect(page.getByRole('heading', { name: fixtureTitle })).toBeVisible();
   await expect(page).toHaveTitle(fixtureTitle);
+  await expect(icons).toHaveAttribute('href', '/jackpot.ico');
 
-  await page.goto('/');
+  await page.evaluate(() => {
+    const state = history.state;
+    history.replaceState(state, '', '/');
+    window.dispatchEvent(new PopStateEvent('popstate', { state }));
+  });
   await expect(page).toHaveTitle('forrest wilkins');
+  await expect(icons).toHaveCount(2);
+  await expect(icons.nth(0)).toHaveAttribute('href', '/favicon.svg');
+  await expect(icons.nth(1)).toHaveAttribute('href', '/favicon.ico');
 });
 
 test('the slots API returns YAML reels only with a valid slots token', async ({

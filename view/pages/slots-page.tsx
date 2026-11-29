@@ -46,6 +46,21 @@ const SlotsPage = () => {
   }, [pageTitle]);
 
   useEffect(() => {
+    const defaultIcons = document.head.querySelectorAll('link[rel="icon"]');
+    const gameIcon = document.createElement('link');
+    gameIcon.rel = 'icon';
+    gameIcon.href = '/jackpot.ico';
+    gameIcon.setAttribute('sizes', 'any');
+
+    defaultIcons.forEach((icon) => icon.remove());
+    document.head.append(gameIcon);
+    return () => {
+      gameIcon.remove();
+      document.head.append(...defaultIcons);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!accessToken) {
       return;
     }
