@@ -184,7 +184,7 @@ const SlotsPage = () => {
             type="submit"
             disabled={!pin || isChecking}
           >
-            {isChecking ? 'Checking…' : 'Unlock'}
+            {isChecking ? 'Checking…' : 'Continue'}
           </Button>
           <p
             role="alert"

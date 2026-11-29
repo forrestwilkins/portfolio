@@ -15,7 +15,7 @@ test('slots page stays locked until the correct PIN is entered', async ({
   await page.goto(SLOTS_PATH);
 
   const pinInput = page.getByLabel('Enter PIN');
-  const unlockButton = page.getByRole('button', { name: 'Unlock' });
+  const unlockButton = page.getByRole('button', { name: 'Continue' });
   const spinButton = page.getByRole('button', { name: 'Spin', exact: true });
   const icons = page.locator('head link[rel="icon"]');
 
@@ -125,7 +125,7 @@ test('slots stay locked when the reels request is unauthorized after PIN verific
     page.waitForResponse((response) =>
       response.url().endsWith('/api/slots/reels'),
     ),
-    page.getByRole('button', { name: 'Unlock' }).click(),
+    page.getByRole('button', { name: 'Continue' }).click(),
   ]);
   expect(rejectedReels.status()).toBe(401);
 
@@ -142,7 +142,7 @@ test('slots access survives reload and a return visit with a valid token', async
 }) => {
   await page.goto(SLOTS_PATH);
   await page.getByLabel('Enter PIN').fill(SLOTS_PIN);
-  await page.getByRole('button', { name: 'Unlock' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
 
   const spinButton = page.getByRole('button', { name: 'Spin', exact: true });
   await expect(spinButton).toBeVisible();
@@ -246,7 +246,7 @@ test('all three reels show their configured labels and spin results', async ({
   }, STUBBED_RANDOM);
   await page.goto(SLOTS_PATH);
   await page.getByLabel('Enter PIN').fill(SLOTS_PIN);
-  await page.getByRole('button', { name: 'Unlock' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
 
   const spinButton = page.getByRole('button', { name: 'Spin', exact: true });
   const reels = page.getByRole('group');
@@ -332,7 +332,7 @@ test('a supported result unlocks a timer that chimes once on expiry', async ({
   });
   await page.goto(SLOTS_PATH);
   await page.getByLabel('Enter PIN').fill(SLOTS_PIN);
-  await page.getByRole('button', { name: 'Unlock' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
 
   const spin = page.getByRole('button', { name: 'Spin', exact: true });
   const card = page.getByRole('region', { name: 'Timer' });
