@@ -42,11 +42,13 @@ const SlotsGame = ({ reels }: { reels: SlotReels }) => {
   };
 
   return (
-    <div className="motion-safe:animate-in motion-safe:fade-in flex min-h-screen flex-col items-center justify-center gap-6 px-4 duration-500">
-      <h1 className="font-display text-[2.125rem] leading-none font-bold tracking-[-0.02em] md:text-5xl">
-        Slots
-      </h1>
-      <div className="border-border bg-border dark:bg-foreground/20 grid w-full max-w-md grid-cols-3 gap-px overflow-hidden rounded-lg border">
+    <section className="slots-cabinet w-full" aria-labelledby="slots-title">
+      <header className="slots-marquee">
+        <h1 id="slots-title" className="slots-title">
+          Jackpot
+        </h1>
+      </header>
+      <div className="slots-reel-window grid grid-cols-3 overflow-hidden">
         {reels.map(({ label, options }, index) => {
           const rolling = spin !== null && spin.frame < reelStopFrames[index];
           const value = rolling
@@ -58,18 +60,19 @@ const SlotsGame = ({ reels }: { reels: SlotReels }) => {
               key={index}
               role="group"
               aria-label={label}
-              className="flex min-w-0 flex-col"
+              className="slots-reel row-span-2 grid min-w-0 grid-rows-subgrid"
             >
-              <div className="bg-background text-foreground/70 flex-1 px-1 py-2 text-center font-mono text-xs wrap-anywhere">
+              <div className="slots-reel-label grid place-items-center px-1 py-2 text-center font-mono text-xs wrap-anywhere">
                 {label}
               </div>
-              <div className="bg-muted flex h-24 items-center justify-center overflow-hidden px-2 text-center">
+              <div className="slots-reel-cell grid place-items-center overflow-hidden px-1 text-center">
                 <span
-                  key={rolling ? spin.frame : 'resting'}
+                  key={rolling ? spin.frame : spin ? 'landed' : 'idle'}
                   aria-hidden={rolling}
                   className={cn(
-                    'text-sm font-semibold wrap-anywhere sm:text-base',
-                    rolling && 'animate-in slide-in-from-top-2 duration-100',
+                    'min-w-0 font-semibold wrap-anywhere',
+                    rolling && 'slots-value-rolling',
+                    spin && !rolling && 'slots-value-landed',
                   )}
                 >
                   {value}
@@ -79,18 +82,20 @@ const SlotsGame = ({ reels }: { reels: SlotReels }) => {
           );
         })}
       </div>
-      <Button
-        autoFocus
-        className="w-28"
-        onClick={startSpin}
-        disabled={isSpinning}
-      >
-        {isSpinning ? 'Spinning…' : 'Spin'}
-      </Button>
+      <div className="slots-control-panel grid place-items-center">
+        <Button
+          autoFocus
+          className="slots-spin"
+          onClick={startSpin}
+          disabled={isSpinning}
+        >
+          {isSpinning ? 'Spinning…' : 'Spin'}
+        </Button>
+      </div>
       <p role="status" className="sr-only">
         {spin && !isSpinning ? spin.result.join(', ') : ''}
       </p>
-    </div>
+    </section>
   );
 };
 
