@@ -270,6 +270,7 @@ test('all three reels show their configured labels and spin results', async ({
     );
   }
   await expect(page.getByRole('status')).toHaveText(expectedResult.join(', '));
+  await expect(page.getByRole('region', { name: 'Timer' })).toHaveCount(0);
 
   await expect
     .poll(async () => (await getSpinSnapshots(page)).at(-1))
@@ -299,4 +300,102 @@ test('all three reels show their configured labels and spin results', async ({
   expect(stopFrames[0]).toBeGreaterThan(0);
   expect(stopFrames[1]).toBeGreaterThan(stopFrames[0]);
   expect(stopFrames[2]).toBeGreaterThan(stopFrames[1]);
+});
+
+test('a supported result unlocks a timer that chimes once on expiry', async ({
+  page,
+}) => {
+  const options = [
+    '15 seconds',
+    '30 seconds',
+    '45 seconds',
+    '1 minute',
+    'Skip',
+  ];
+  await page.route('**/api/slots/reels', async (route) => {
+    const response = await route.fetch();
+    const game = await response.json();
+    await route.fulfill({
+      response,
+      json: {
+        ...game,
+        reels: [{ label: 'Time', options }, ...fixtureReels.slice(0, 2)],
+      },
+    });
+  });
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
+  await page.goto(SLOTS_PATH);
+  await page.getByLabel('Enter PIN').fill(SLOTS_PIN);
+  await page.getByRole('button', { name: 'Unlock' }).click();
+
+  const spin = page.getByRole('button', { name: 'Spin', exact: true });
+  const card = page.getByRole('region', { name: 'Timer' });
+  const readout = card.getByRole('timer');
+  const start = card.getByRole('button', { name: 'Start timer' });
+
+  await expect(spin).toBeVisible();
+  await expect(card).toHaveCount(0);
+  await spin.click();
+  await expect(readout).toHaveText('0:15');
+
+  const oscillatorStarts: number[] = [];
+  await page.exposeFunction('recordTimerNote', (frequency: number) => {
+    oscillatorStarts.push(frequency);
+  });
+  await page.evaluate(() => {
+    const { recordTimerNote } = window as unknown as {
+      recordTimerNote(frequency: number): Promise<void>;
+    };
+    const createOscillator = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function () {
+      const oscillator = createOscillator.call(this);
+      const start = oscillator.start.bind(oscillator);
+      oscillator.start = (when) => {
+        start(when);
+        void recordTimerNote(oscillator.frequency.value);
+      };
+      return oscillator;
+    };
+  });
+
+  const time = new Date('2026-01-01T12:00:00Z');
+  await page.clock.install({ time });
+  await page.clock.pauseAt(new Date(time.getTime() + 10_000));
+  await start.click();
+  await expect(card.getByRole('button', { name: 'Running…' })).toBeDisabled();
+  await page.clock.fastForward(14_000);
+  await expect(readout).toHaveText('0:01');
+  expect(oscillatorStarts).toHaveLength(0);
+  await page.clock.fastForward(1000);
+  await expect(readout).toHaveText('0:00');
+  await expect(card.getByRole('status')).toHaveText('Time’s up');
+  await expect.poll(() => oscillatorStarts.length).toBe(3);
+  await page.clock.fastForward(5000);
+  expect(oscillatorStarts).toHaveLength(3);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await spin.click();
+  await expect(readout).toHaveText('0:15');
+  await expect(card.getByRole('status')).toBeEmpty();
+  for (const [index, expected] of ['0:30', '0:45', '1:00'].entries()) {
+    await page.evaluate(
+      (value) => {
+        Math.random = () => value;
+      },
+      (index + 1) / options.length,
+    );
+    await spin.click();
+    await expect(readout).toHaveText(expected);
+  }
+
+  await start.click();
+  await page.evaluate(() => {
+    Math.random = () => 0.99;
+  });
+  await spin.click();
+  await expect(card).toHaveCount(0);
+  await page.clock.fastForward(60_000);
+  expect(oscillatorStarts).toHaveLength(3);
 });
