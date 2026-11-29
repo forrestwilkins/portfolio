@@ -23,13 +23,13 @@ feature. Compose mounts `content` read-only at runtime.
 
 To enable the slot machine, set `SLOTS_PIN` in `.env` and add a `slots` key to
 `content/content.yaml`. The optional `title` sets the marquee and browser tab
-after unlocking and defaults to `Jackpot`. The `reels` key is a YAML list of
+after unlocking and defaults to `Slots`. The `reels` key is a YAML list of
 three entries in display order. Each entry needs a text `label` and a nonempty
 list of text `options`:
 
 ```yaml
 slots:
-  title: Jackpot
+  title: Sketch Session
   reels:
     - label: Style
       options:

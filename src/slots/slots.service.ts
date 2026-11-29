@@ -64,7 +64,7 @@ class SlotsService {
     }
 
     const slots = await contentService.getSection('slots');
-    const { title = 'Jackpot', reels } =
+    const { title = 'Slots', reels } =
       slots && typeof slots === 'object'
         ? (slots as Record<string, unknown>)
         : {};

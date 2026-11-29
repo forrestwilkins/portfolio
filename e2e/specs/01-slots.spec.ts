@@ -20,10 +20,10 @@ test('slots page stays locked until the correct PIN is entered', async ({
   const icons = page.locator('head link[rel="icon"]');
 
   await expect(pinInput).toBeVisible();
-  await expect(page).toHaveTitle('Jackpot');
+  await expect(page).toHaveTitle('forrest wilkins');
   await expect(icons).toHaveCount(1);
-  await expect(icons).toHaveAttribute('href', '/jackpot.ico');
-  const favicon = await page.request.get('/jackpot.ico');
+  await expect(icons).toHaveAttribute('href', '/lookit.ico');
+  const favicon = await page.request.get('/lookit.ico');
   await expect(favicon).toBeOK();
   expect(favicon.headers()['content-type']).toMatch(/^image\//);
   await expect(pinInput).toHaveAttribute('type', 'text');
@@ -56,7 +56,7 @@ test('slots page stays locked until the correct PIN is entered', async ({
   await expect(pinInput).toBeHidden();
   await expect(page.getByRole('heading', { name: fixtureTitle })).toBeVisible();
   await expect(page).toHaveTitle(fixtureTitle);
-  await expect(icons).toHaveAttribute('href', '/jackpot.ico');
+  await expect(icons).toHaveAttribute('href', '/lookit.ico');
 
   await page.evaluate(() => {
     const state = history.state;

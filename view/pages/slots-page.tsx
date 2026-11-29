@@ -36,9 +36,12 @@ const SlotsPage = () => {
   const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const pageTitle = game?.title ?? 'Jackpot';
+  const pageTitle = game?.title;
 
   useEffect(() => {
+    if (!pageTitle) {
+      return;
+    }
     const previousTitle = document.title;
     document.title = pageTitle;
     return () => {
@@ -50,7 +53,7 @@ const SlotsPage = () => {
     const defaultIcons = document.head.querySelectorAll('link[rel="icon"]');
     const gameIcon = document.createElement('link');
     gameIcon.rel = 'icon';
-    gameIcon.href = '/jackpot.ico';
+    gameIcon.href = '/lookit.ico';
     gameIcon.setAttribute('sizes', 'any');
 
     defaultIcons.forEach((icon) => icon.remove());
