@@ -6,6 +6,7 @@ dev-dist/
 .env
 .env.*
 !.env.example
+slots-config/
 .claude/
 .vscode/
 logs/

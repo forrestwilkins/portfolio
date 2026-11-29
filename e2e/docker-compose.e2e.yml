@@ -14,6 +14,8 @@ services:
       REDIS_PORT: 6379
       # Set by e2e/run-e2e.ts from e2e/lib/data.ts so specs and server agree
       SLOTS_PIN: ${E2E_SLOTS_PIN:?run through e2e/run-e2e.ts}
+    volumes:
+      - ./lib/fixtures:/app/slots-config:ro
     depends_on:
       cache:
         condition: service_healthy

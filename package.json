@@ -18,7 +18,7 @@
     "build:artifacts": "npm run build:server-artifact && npm run build:client-artifact",
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
     "test:e2e": "tsc -b tsconfig.e2e.json && tsx ./e2e/run-e2e.ts",
-    "test:e2e:headed": "tsc -b tsconfig.e2e.json && PLAYWRIGHT_SLOW_MO=1000 tsx ./e2e/run-e2e.ts --headed --workers=1",
+    "test:e2e:headed": "tsc -b tsconfig.e2e.json && PLAYWRIGHT_SLOW_MO=2500 tsx ./e2e/run-e2e.ts --headed --workers=1",
     "test:e2e:slow": "tsc -b tsconfig.e2e.json && PLAYWRIGHT_SLOW_MO=3000 tsx ./e2e/run-e2e.ts",
     "test:e2e:install": "npx playwright install chromium",
     "preview": "vite preview"
@@ -50,6 +50,7 @@
     "url": "^0.11.4",
     "uuid": "^14.0.2",
     "ws": "^8.18.0",
+    "yaml": "^2.9.1",
     "zustand": "^4.5.5"
   },
   "devDependencies": {

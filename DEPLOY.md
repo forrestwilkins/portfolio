@@ -15,6 +15,11 @@ image. It never runs `npm ci`, `tsc`, `eslint`, `babel`, or `vite`.
 
 Do not run `docker compose down --volumes`; Redis uses a named volume.
 
+To enable the slot machine, set `SLOTS_PIN` in `.env` and create the local
+`slots-config/reels.yaml` file in the repository root. Write a YAML list of
+three entries in display order. Each entry needs a text `label` and a nonempty
+list of text `options`. Compose mounts `slots-config` read-only at runtime.
+
 ## Refresh the backend bundle
 
 After changing anything under `src`, rebuild and commit the backend artifact

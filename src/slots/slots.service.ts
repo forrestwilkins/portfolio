@@ -1,4 +1,25 @@
 import { createHash, timingSafeEqual } from 'crypto';
+import { readFile } from 'node:fs/promises';
+import { parse } from 'yaml';
+
+type SlotReel = { label: string; options: string[] };
+
+const isText = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim() !== '';
+
+const isReel = (value: unknown): value is SlotReel => {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+
+  const { label, options } = value as Record<string, unknown>;
+  return (
+    isText(label) &&
+    Array.isArray(options) &&
+    options.length > 0 &&
+    options.every(isText)
+  );
+};
 
 class SlotsService {
   /**
@@ -13,6 +34,21 @@ class SlotsService {
     // Hash both sides so timingSafeEqual gets equal-length buffers
     const hash = (value: string) => createHash('sha256').update(value).digest();
     return timingSafeEqual(hash(pin), hash(expected));
+  }
+
+  async loadReels() {
+    const source = await readFile('slots-config/reels.yaml', 'utf8');
+    const config: unknown = parse(source);
+
+    if (
+      !Array.isArray(config) ||
+      config.length !== 3 ||
+      !config.every(isReel)
+    ) {
+      throw new Error('Invalid slot reels');
+    }
+
+    return config.map(({ label, options }) => ({ label, options }));
   }
 }
 

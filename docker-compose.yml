@@ -10,6 +10,8 @@ services:
     env_file: .env
     environment:
       REDIS_HOST: cache
+    volumes:
+      - ./slots-config:/app/slots-config:ro
     depends_on:
       cache:
         condition: service_healthy
