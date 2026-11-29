@@ -1,44 +1,42 @@
-import { useEffect, useState } from 'react';
-import { cn } from '../../utils/shared.utils';
+import { useCallback, useState } from 'react';
 import { Button } from '../ui/button';
-
-const finalFrame = 9;
-const frameInterval = 100;
-
-const reelStopFrames = [5, 7, finalFrame];
+import SlotReel from './slot-reel';
 
 export type SlotReels = { label: string; options: string[] }[];
 
+interface Spin {
+  previous: number[] | null;
+  result: number[];
+  pending: number[];
+}
+
 const SlotsGame = ({ reels }: { reels: SlotReels }) => {
-  const [spin, setSpin] = useState<{ frame: number; result: string[] } | null>(
-    null,
-  );
-  const isSpinning = spin !== null && spin.frame < finalFrame;
+  const [spin, setSpin] = useState<Spin | null>(null);
+  const isSpinning = !!spin?.pending.length;
 
-  useEffect(() => {
-    if (!isSpinning) {
-      return;
-    }
-
-    const timer = window.setInterval(() => {
-      setSpin(
-        (current) =>
-          current && {
-            ...current,
-            frame: Math.min(current.frame + 1, finalFrame),
-          },
-      );
-    }, frameInterval);
-
-    return () => window.clearInterval(timer);
-  }, [isSpinning]);
+  const stopReel = useCallback((index: number) => {
+    setSpin(
+      (current) =>
+        current && {
+          ...current,
+          pending: current.pending.filter((reel) => reel !== index),
+        },
+    );
+  }, []);
 
   const startSpin = () => {
-    const result = reels.map(
-      ({ options }) => options[Math.floor(Math.random() * options.length)],
+    if (isSpinning) {
+      return;
+    }
+    const result = reels.map(({ options }) =>
+      Math.floor(Math.random() * options.length),
     );
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setSpin({ frame: reduceMotion.matches ? finalFrame : 0, result });
+    setSpin({
+      previous: spin?.result ?? null,
+      result,
+      pending: reduceMotion.matches ? [] : reels.map((_, index) => index),
+    });
   };
 
   return (
@@ -48,39 +46,21 @@ const SlotsGame = ({ reels }: { reels: SlotReels }) => {
           Jackpot
         </h1>
       </header>
-      <div className="slots-reel-window grid grid-cols-3 overflow-hidden">
-        {reels.map(({ label, options }, index) => {
-          const rolling = spin !== null && spin.frame < reelStopFrames[index];
-          const value = rolling
-            ? options[(spin.frame + index) % options.length]
-            : (spin?.result[index] ?? '—');
-
-          return (
-            <div
+      <div className="slots-reel-bezel">
+        <div className="slots-reel-window grid grid-cols-3 overflow-hidden">
+          {reels.map(({ label, options }, index) => (
+            <SlotReel
               key={index}
-              role="group"
-              aria-label={label}
-              className="slots-reel row-span-2 grid min-w-0 grid-rows-subgrid"
-            >
-              <div className="slots-reel-label grid place-items-center px-1 py-2 text-center font-mono text-xs wrap-anywhere">
-                {label}
-              </div>
-              <div className="slots-reel-cell grid place-items-center overflow-hidden px-1 text-center">
-                <span
-                  key={rolling ? spin.frame : spin ? 'landed' : 'idle'}
-                  aria-hidden={rolling}
-                  className={cn(
-                    'min-w-0 font-semibold wrap-anywhere',
-                    rolling && 'slots-value-rolling',
-                    spin && !rolling && 'slots-value-landed',
-                  )}
-                >
-                  {value}
-                </span>
-              </div>
-            </div>
-          );
-        })}
+              index={index}
+              label={label}
+              options={options}
+              previousIndex={spin?.previous?.[index] ?? null}
+              resultIndex={spin?.result[index] ?? null}
+              rolling={spin?.pending.includes(index) ?? false}
+              onStop={stopReel}
+            />
+          ))}
+        </div>
       </div>
       <div className="slots-control-panel grid place-items-center">
         <Button
@@ -93,7 +73,11 @@ const SlotsGame = ({ reels }: { reels: SlotReels }) => {
         </Button>
       </div>
       <p role="status" className="sr-only">
-        {spin && !isSpinning ? spin.result.join(', ') : ''}
+        {spin && !isSpinning
+          ? reels
+              .map(({ options }, index) => options[spin.result[index]])
+              .join(', ')
+          : ''}
       </p>
     </section>
   );

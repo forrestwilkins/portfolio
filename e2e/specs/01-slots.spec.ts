@@ -98,34 +98,41 @@ test('slots access survives reload and a return visit with a valid token', async
 });
 
 type SpinSnapshot = {
-  buttonText: string;
   buttonDisabled: boolean;
-  reelValues: string[];
+  offsets: (string | null)[];
+  landed: (string | null)[];
 };
 
 const recordSpin = (page: Page) =>
   page.evaluate(() => {
     const snapshots: SpinSnapshot[] = [];
-    const takeSnapshot = () => {
-      const button = [...document.querySelectorAll('button')].find((element) =>
-        element.textContent?.startsWith('Spin'),
-      );
-      snapshots.push({
-        buttonText: button?.textContent ?? '',
-        buttonDisabled: button?.disabled ?? false,
-        reelValues: [...document.querySelectorAll('[role="group"]')].map(
-          (reel) => reel.lastElementChild?.textContent ?? '',
-        ),
-      });
-    };
-    new MutationObserver(takeSnapshot).observe(document.body, {
-      subtree: true,
-      childList: true,
-      characterData: true,
-      attributes: true,
-    });
     (window as unknown as { spinSnapshots: SpinSnapshot[] }).spinSnapshots =
       snapshots;
+
+    const button = document.querySelector<HTMLButtonElement>('.slots-spin')!;
+    const reels = [...document.querySelectorAll('[role="group"]')];
+    const capture = () => {
+      if (button.disabled || snapshots.length > 0) {
+        snapshots.push({
+          buttonDisabled: button.disabled,
+          offsets: reels.map((reel) => {
+            const strip = reel.querySelector(
+              '.slots-reel-strip[aria-hidden="true"]',
+            );
+            return strip ? getComputedStyle(strip).transform : null;
+          }),
+          landed: reels.map(
+            (reel) =>
+              reel.querySelector('[data-reel-result]')?.textContent ?? null,
+          ),
+        });
+      }
+
+      if (button.disabled || snapshots.length === 0) {
+        requestAnimationFrame(capture);
+      }
+    };
+    requestAnimationFrame(capture);
   });
 
 const getSpinSnapshots = (page: Page) =>
@@ -154,7 +161,7 @@ test('all three reels show their configured labels and spin results', async ({
     const reel = reels.nth(index);
     await expect(reel).toHaveAccessibleName(label);
     await expect(reel.getByText(label, { exact: true })).toBeVisible();
-    await expect(reel.getByText('—', { exact: true })).toBeVisible();
+    await expect(reel.locator('[data-reel-result]')).toHaveText('—');
   }
   await recordSpin(page);
   await spinButton.click();
@@ -162,35 +169,38 @@ test('all three reels show their configured labels and spin results', async ({
 
   const expectedResult = stubbedSpinResult;
   for (const [index, value] of expectedResult.entries()) {
-    await expect(
-      reels.nth(index).getByText(value, { exact: true }),
-    ).toBeVisible();
+    await expect(reels.nth(index).locator('[data-reel-result]')).toHaveText(
+      value,
+    );
   }
   await expect(page.getByRole('status')).toHaveText(expectedResult.join(', '));
 
+  await expect
+    .poll(async () => (await getSpinSnapshots(page)).at(-1))
+    .toEqual({
+      buttonDisabled: false,
+      offsets: [null, null, null],
+      landed: expectedResult,
+    });
+
   const snapshots = await getSpinSnapshots(page);
-  const spinningSnapshots = snapshots.filter(
-    ({ buttonText }) => buttonText === 'Spinning…',
-  );
-  expect(spinningSnapshots.length).toBeGreaterThan(0);
-  expect(spinningSnapshots.every(({ buttonDisabled }) => buttonDisabled)).toBe(
-    true,
-  );
+  const rolling = snapshots.filter(({ buttonDisabled }) => buttonDisabled);
+  expect(rolling.length).toBeGreaterThan(0);
 
   for (const index of expectedResult.keys()) {
-    const valuesWhileSpinning = new Set(
-      spinningSnapshots.map(({ reelValues }) => reelValues[index]),
+    const offsets = new Set(
+      rolling.map((snapshot) => snapshot.offsets[index]).filter(Boolean),
     );
     expect(
-      valuesWhileSpinning.size,
-      `reel ${index + 1} changes value while spinning`,
-    ).toBeGreaterThan(1);
+      offsets.size,
+      `reel ${index + 1} moves continuously`,
+    ).toBeGreaterThan(3);
   }
 
-  const finalSnapshot = snapshots.at(-1);
-  expect(finalSnapshot).toEqual({
-    buttonText: 'Spin',
-    buttonDisabled: false,
-    reelValues: expectedResult,
-  });
+  const stopFrames = expectedResult.map((_, index) =>
+    snapshots.findIndex(({ landed }) => landed[index] !== null),
+  );
+  expect(stopFrames[0]).toBeGreaterThan(0);
+  expect(stopFrames[1]).toBeGreaterThan(stopFrames[0]);
+  expect(stopFrames[2]).toBeGreaterThan(stopFrames[1]);
 });
