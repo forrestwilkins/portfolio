@@ -1,7 +1,14 @@
-import { createHash, timingSafeEqual } from 'crypto';
+import { createHash, createHmac, timingSafeEqual } from 'crypto';
+import authService from '../auth/auth.service';
+import cacheService from '../cache/cache.service';
 import contentService from '../content/content.service';
 
 type SlotReel = { label: string; options: string[] };
+
+const tokenLifetimeSeconds = 30 * 24 * 60 * 60;
+
+const accessKey = (token: string, pin: string) =>
+  `slots:access:${createHmac('sha256', pin).update(token).digest('hex')}`;
 
 const isText = (value: unknown): value is string =>
   typeof value === 'string' && value.trim() !== '';
@@ -33,6 +40,26 @@ class SlotsService {
     // Hash both sides so timingSafeEqual gets equal-length buffers
     const hash = (value: string) => createHash('sha256').update(value).digest();
     return timingSafeEqual(hash(pin), hash(expected));
+  }
+
+  async issueAccessToken() {
+    const pin = process.env.SLOTS_PIN;
+    if (!pin) {
+      throw new Error('Slots PIN is unavailable');
+    }
+
+    const token = authService.generateToken();
+    await cacheService.setExpiringValue(
+      accessKey(token, pin),
+      '1',
+      tokenLifetimeSeconds,
+    );
+    return token;
+  }
+
+  async hasAccess(token: string | undefined) {
+    const pin = process.env.SLOTS_PIN;
+    return !!token && !!pin && cacheService.hasKey(accessKey(token, pin));
   }
 
   async loadReels() {

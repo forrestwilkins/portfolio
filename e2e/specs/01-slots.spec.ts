@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { SLOTS_PATH, SLOTS_PIN } from '../lib/data';
 import { fixtureReels, STUBBED_RANDOM, stubbedSpinResult } from '../lib/reels';
 
+const slotsAccessTokenKey = 'slotsAccessToken';
+
 test('slots page stays locked until the correct PIN is entered', async ({
   page,
 }) => {
@@ -21,12 +23,78 @@ test('slots page stays locked until the correct PIN is entered', async ({
   await expect(page.getByRole('alert')).toHaveText('Wrong PIN');
   await expect(pinInput).toHaveValue('');
   await expect(spinButton).toBeHidden();
+  expect(
+    await page.evaluate(
+      (key) => localStorage.getItem(key),
+      slotsAccessTokenKey,
+    ),
+  ).toBeNull();
 
   await pinInput.fill(SLOTS_PIN);
   await unlockButton.click();
 
   await expect(spinButton).toBeVisible();
   await expect(pinInput).toBeHidden();
+});
+
+test('slots access survives reload and a return visit with a valid token', async ({
+  context,
+  page,
+}) => {
+  await page.goto(SLOTS_PATH);
+  await page.getByLabel('Enter PIN').fill(SLOTS_PIN);
+  await page.getByRole('button', { name: 'Unlock' }).click();
+
+  const spinButton = page.getByRole('button', { name: 'Spin', exact: true });
+  await expect(spinButton).toBeVisible();
+
+  const { accessToken, anonymousToken } = await page.evaluate(
+    (key) => ({
+      accessToken: localStorage.getItem(key),
+      anonymousToken: localStorage.getItem('token'),
+    }),
+    slotsAccessTokenKey,
+  );
+  expect(accessToken).toBeTruthy();
+  expect(anonymousToken).toBeTruthy();
+  expect(accessToken).not.toBe(anonymousToken);
+
+  const withoutToken = await page.request.get('/api/slots/reels');
+  expect(withoutToken.status()).toBe(401);
+  expect(await withoutToken.json()).toEqual({ unlocked: false });
+
+  await page.reload();
+  await expect(spinButton).toBeVisible();
+  await expect(page.getByLabel('Enter PIN')).toBeHidden();
+
+  await page.close();
+  const returningPage = await context.newPage();
+  await returningPage.goto(SLOTS_PATH);
+  const returnSpinButton = returningPage.getByRole('button', {
+    name: 'Spin',
+    exact: true,
+  });
+  await expect(returnSpinButton).toBeVisible();
+  await expect(returningPage.getByLabel('Enter PIN')).toBeHidden();
+  await expect(returningPage.getByRole('group')).toHaveCount(
+    fixtureReels.length,
+  );
+
+  await returningPage.evaluate(
+    ({ key, token }) => {
+      localStorage.setItem(key, token);
+    },
+    { key: slotsAccessTokenKey, token: anonymousToken! },
+  );
+  await returningPage.reload();
+  await expect(returningPage.getByLabel('Enter PIN')).toBeVisible();
+  await expect(returnSpinButton).toBeHidden();
+  expect(
+    await returningPage.evaluate(
+      (key) => localStorage.getItem(key),
+      slotsAccessTokenKey,
+    ),
+  ).toBeNull();
 });
 
 type SpinSnapshot = {

@@ -23,6 +23,14 @@ class CacheService {
     await this.initCleanUpJob();
   }
 
+  async setExpiringValue(key: string, value: string, seconds: number) {
+    await this.client.setEx(key, seconds, value);
+  }
+
+  async hasKey(key: string) {
+    return (await this.client.exists(key)) > 0;
+  }
+
   async getSetMembers(key: string) {
     return this.client.sMembers(key);
   }
