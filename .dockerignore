@@ -6,7 +6,10 @@ dev-dist/
 .env
 .env.*
 !.env.example
+content/
 .claude/
 .vscode/
 logs/
 *.log
+playwright-report/
+test-results/

@@ -10,6 +10,8 @@ services:
     env_file: .env
     environment:
       REDIS_HOST: cache
+    volumes:
+      - ./content:/app/content:ro
     depends_on:
       cache:
         condition: service_healthy

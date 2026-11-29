@@ -4,9 +4,8 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
 
-# Each home page background is its own crate and package
-for name in stars psych; do
-  package_dir="view/wasm/${name}_pkg"
+for name in stars psych slots-scene; do
+  package_dir="view/wasm/${name//-/_}_pkg"
 
   wasm-pack build "crates/$name" \
     --target web \

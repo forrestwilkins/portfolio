@@ -8,6 +8,8 @@ import HomePage from '../pages/home-page';
 import PageNotFound from '../pages/page-not-found';
 import Ripples from '../pages/ripples/ripples';
 import DrawPage from '../pages/draw-page';
+import SlotsPage from '../pages/slots-page';
+import { SLOTS_PATH } from './slots-path';
 
 const appRouter = createBrowserRouter([
   {
@@ -38,6 +40,10 @@ const appRouter = createBrowserRouter([
       {
         path: 'draw',
         element: <DrawPage />,
+      },
+      {
+        path: SLOTS_PATH,
+        element: <SlotsPage />,
       },
       {
         path: '*',

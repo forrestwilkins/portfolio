@@ -7,6 +7,11 @@ dev-dist
 *.local
 .husky
 .env
+/content/
+
+# Playwright output
+playwright-report/
+test-results/
 
 # Logs
 logs
