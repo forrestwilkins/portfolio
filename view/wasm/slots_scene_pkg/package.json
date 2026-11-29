@@ -1,0 +1,15 @@
+{
+  "name": "slots-scene",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "slots_scene_bg.wasm",
+    "slots_scene.js",
+    "slots_scene.d.ts"
+  ],
+  "main": "slots_scene.js",
+  "types": "slots_scene.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

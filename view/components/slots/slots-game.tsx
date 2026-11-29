@@ -43,7 +43,11 @@ const SlotsGame = ({ title, reels }: SlotGameConfig) => {
   };
 
   return (
-    <section className="slots-cabinet w-full" aria-labelledby="slots-title">
+    <section
+      className="slots-cabinet w-full"
+      aria-labelledby="slots-title"
+      data-spinning={isSpinning}
+    >
       <header className="slots-marquee">
         <h1 id="slots-title" className="slots-title wrap-anywhere">
           {title}

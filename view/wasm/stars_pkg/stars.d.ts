@@ -15,8 +15,8 @@ export interface InitOutput {
     readonly __wbg_stars_free: (a: number, b: number) => void;
     readonly stars_new: (a: any, b: number, c: number) => [number, number, number];
     readonly stars_stop: (a: number) => void;
-    readonly wasm_bindgen__convert__closures_____invoke__h5c87fe1843c915da: (a: number, b: number, c: number) => void;
-    readonly wasm_bindgen__convert__closures_____invoke__h5df1de6e718e13f3: (a: number, b: number) => void;
+    readonly wasm_bindgen__convert__closures_____invoke__h160c75752c539e49: (a: number, b: number, c: number) => void;
+    readonly wasm_bindgen__convert__closures_____invoke__h4aa70cd842e6e887: (a: number, b: number) => void;
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;

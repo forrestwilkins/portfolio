@@ -54,7 +54,10 @@ const SlotReel = ({
       <div className="slots-reel-label grid place-items-center px-1 py-2 text-center font-mono text-xs wrap-anywhere">
         {label}
       </div>
-      <div className="slots-reel-viewport">
+      <div
+        className="slots-reel-viewport"
+        data-settled={!rolling && resultIndex !== null}
+      >
         {motion ? (
           <div ref={stripRef} className="slots-reel-strip" aria-hidden="true">
             {motion.rows.map((value, row) => (

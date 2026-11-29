@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react';
+import SlotsBackground from '../components/slots/slots-background';
 import SlotsGame, { type SlotGameConfig } from '../components/slots/slots-game';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -139,7 +140,8 @@ const SlotsPage = () => {
   };
 
   return (
-    <main className="slots-scene grid min-h-svh place-items-center px-3 py-16">
+    <main className="slots-scene grid min-h-svh place-items-center px-3 py-10">
+      <SlotsBackground />
       {isLoadingGame ? (
         <p role="status">Checking access…</p>
       ) : game ? (
@@ -148,11 +150,11 @@ const SlotsPage = () => {
         <form
           onSubmit={handleSubmit}
           autoComplete="off"
-          className="slots-lock flex w-full max-w-72 flex-col gap-3 rounded-xl border p-5"
+          className="slots-lock flex w-full flex-col gap-4"
         >
           <label
             htmlFor="slots-pin"
-            className="font-mono text-sm tracking-[0.28em] uppercase"
+            className="slots-lock-label font-mono text-xs tracking-[0.22em] uppercase"
           >
             Enter PIN
           </label>
@@ -172,9 +174,13 @@ const SlotsPage = () => {
               setPin(e.target.value);
               setError(null);
             }}
-            className="text-center font-mono tracking-[0.5em]"
+            className="text-center font-mono tracking-[0.28em]"
           />
-          <Button type="submit" disabled={!pin || isChecking}>
+          <Button
+            className="slots-lock-button"
+            type="submit"
+            disabled={!pin || isChecking}
+          >
             {isChecking ? 'Checking…' : 'Unlock'}
           </Button>
           <p
