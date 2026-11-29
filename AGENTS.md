@@ -47,6 +47,7 @@ The Express server under `src` is organized into modules by feature, such as `au
 - `<feature>.service.ts` contains the business logic as a class, exported as a single default instance.
 - Register each module's router in `app.routes.ts`, which is mounted under `/api`.
 - Configuration comes from `.env`. Add new variables to `.env.example` as well.
+- Text content kept out of git lives in the local `content/content.yaml`, with one top-level key per feature. Read it through `content/content.service.ts` with `getSection(key)`. The E2E stack mounts `e2e/lib/fixtures/content.yaml` in its place.
 
 ## Home page WebAssembly
 

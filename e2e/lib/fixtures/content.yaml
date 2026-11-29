@@ -1,0 +1,14 @@
+slots:
+  reels:
+    - label: Style
+      options:
+        - Abstract
+        - Realistic
+    - label: Subject
+      options:
+        - Mountain
+        - Flower
+    - label: Duration
+      options:
+        - 1 hour
+        - 30 minutes

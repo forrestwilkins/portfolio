@@ -1,6 +1,5 @@
 import { createHash, timingSafeEqual } from 'crypto';
-import { readFile } from 'node:fs/promises';
-import { parse } from 'yaml';
+import contentService from '../content/content.service';
 
 type SlotReel = { label: string; options: string[] };
 
@@ -37,8 +36,11 @@ class SlotsService {
   }
 
   async loadReels() {
-    const source = await readFile('slots-config/reels.yaml', 'utf8');
-    const config: unknown = parse(source);
+    const slots = await contentService.getSection('slots');
+    const config =
+      slots && typeof slots === 'object'
+        ? (slots as Record<string, unknown>).reels
+        : undefined;
 
     if (
       !Array.isArray(config) ||

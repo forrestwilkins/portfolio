@@ -7,12 +7,11 @@ type SlotReel = { label: string; options: string[] };
 
 const fixturePath = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  'fixtures/reels.yaml',
+  'fixtures/content.yaml',
 );
 
-export const fixtureReels: SlotReel[] = parse(
-  readFileSync(fixturePath, 'utf8'),
-);
+export const fixtureReels: SlotReel[] = parse(readFileSync(fixturePath, 'utf8'))
+  .slots.reels;
 
 export const STUBBED_RANDOM = 0.75;
 

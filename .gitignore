@@ -7,7 +7,7 @@ dev-dist
 *.local
 .husky
 .env
-/slots-config/
+/content/
 
 # Playwright output
 playwright-report/
