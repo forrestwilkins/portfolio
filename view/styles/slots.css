@@ -164,7 +164,7 @@
       var(--slots-gold) 1.8px,
       transparent 3px
     )
-    center / 1.45rem 100% round no-repeat;
+    center / 1.45rem 100% space no-repeat;
   filter: drop-shadow(0 0 4px var(--slots-sun-orange));
 }
 
