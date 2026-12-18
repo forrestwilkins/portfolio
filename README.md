@@ -58,8 +58,8 @@ Visit `http://localhost:3300` (or the `SERVER_PORT` in `.env`). Rerun
 `docker compose stop`. The Vite dev server leaves service workers disabled.
 Deployed installations require HTTPS.
 
-Choose **Install app** in the top-right menu when offered, or use your
-browser’s installation controls. On iPhone, use **Share → Add to Home Screen**.
+Choose **Install app** in the top-right menu to open the browser’s install
+prompt or see instructions for your device. The installed app hides this option.
 The menu offers **Reload to update** when a new worker is waiting.
 
 After the first online load finishes caching, the home backgrounds, Color Grid,

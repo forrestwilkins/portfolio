@@ -6,12 +6,14 @@ interface InstallPrompt extends Event {
 
 interface PwaState {
   online: boolean;
+  installed: boolean;
   installPrompt: InstallPrompt | null;
   update: ServiceWorker | null;
 }
 
 export const usePwaStore = create<PwaState>(() => ({
   online: navigator.onLine,
+  installed: false,
   installPrompt: null,
   update: null,
 }));
@@ -22,14 +24,16 @@ window.addEventListener('online', () => set({ online: true }));
 window.addEventListener('offline', () => set({ online: false }));
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
-  set({ installPrompt: event as InstallPrompt });
+  set({ installPrompt: event as InstallPrompt, installed: false });
 });
-window.addEventListener('appinstalled', () => set({ installPrompt: null }));
+window.addEventListener('appinstalled', () =>
+  set({ installPrompt: null, installed: true }),
+);
 
-export const install = () => {
+export const install = async () => {
   const { installPrompt } = usePwaStore.getState();
   set({ installPrompt: null });
-  void installPrompt?.prompt().catch(() => undefined);
+  await installPrompt?.prompt();
 };
 
 export const applyUpdate = () => {

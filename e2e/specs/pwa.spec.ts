@@ -150,3 +150,33 @@ test('registration failure leaves online navigation usable', async ({
   await page.getByRole('link', { name: 'Color Grid' }).click();
   await expect(page.locator('canvas')).toBeVisible();
 });
+
+test('Install app offers iPhone instructions without a native prompt', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgent', { value: 'iPhone' });
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('menuitem', { name: 'Install app' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Add to Home Screen');
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('standalone launches hide Install app', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'standalone', { value: true }),
+  );
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Install app' })).toHaveCount(
+    0,
+  );
+});

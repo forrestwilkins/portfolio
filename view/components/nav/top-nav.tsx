@@ -22,6 +22,7 @@ import {
   Menu,
   MenuItem,
   useColorScheme,
+  useMediaQuery,
 } from '@mui/material';
 import { MouseEvent, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -32,12 +33,19 @@ import useAppStore from '../../store/app.store';
 import { sleep } from '../../utils/shared.utils';
 import { canvasRef } from '../shared/canvas/canvas.refs';
 import { clearCanvas } from '../shared/canvas/canvas.utils';
+import InstallDialog from './install-dialog';
 
 const TopNav = () => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [isClearLoading, setIsClearLoading] = useState(false);
 
-  const { installPrompt, update, online } = usePwaStore();
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
+
+  const { installPrompt, installed, update, online } = usePwaStore();
+  const standalone =
+    useMediaQuery('(display-mode: standalone)', { noSsr: true }) ||
+    ('standalone' in navigator && navigator.standalone === true);
+  const showInstall = !standalone && !installed;
   const isCanvasPaused = useAppStore((state) => state.isCanvasPaused);
   const setIsCanvasPaused = useAppStore((state) => state.setIsCanvasPaused);
   const homeBackground = useAppStore((state) => state.homeBackground);
@@ -51,7 +59,9 @@ const TopNav = () => {
   const isHome = location.pathname === '/';
   const isDraw = location.pathname === '/draw';
   const isRipples = location.pathname === '/ripples';
-  const iOS = /(iPad|iPhone|iPod)/g.test(navigator.userAgent);
+  const iOS =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const showClearCanvas = isRipples || (isDraw && online);
 
   const modeToggleText = isDarkMode ? 'Light mode' : 'Dark mode';
@@ -142,11 +152,15 @@ const TopNav = () => {
             Home
           </MenuItem>
 
-          {installPrompt && (
+          {showInstall && (
             <MenuItem
               onClick={() => {
                 setAnchorEl(null);
-                install();
+                if (installPrompt) {
+                  void install().catch(() => setShowInstallHelp(true));
+                } else {
+                  setShowInstallHelp(true);
+                }
               }}
             >
               <InstallMobile fontSize="small" sx={{ marginRight: '1.25ch' }} />
@@ -211,6 +225,9 @@ const TopNav = () => {
             System
           </MenuItem>
         </Menu>
+        {showInstall && showInstallHelp && (
+          <InstallDialog iOS={iOS} onClose={() => setShowInstallHelp(false)} />
+        )}
       </Box>
     </>
   );
