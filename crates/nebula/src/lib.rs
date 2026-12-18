@@ -63,6 +63,20 @@ pub struct Nebula {
 
 impl Nebula {
     pub fn new(document: &Document, dark_mode: bool, seed: f64) -> Result<Nebula, JsValue> {
+        let (palette, alpha) = if dark_mode {
+            (PALETTE_DARK, MAX_ALPHA_DARK)
+        } else {
+            (PALETTE_LIGHT, MAX_ALPHA_LIGHT)
+        };
+        Self::with_palette(document, palette, alpha, seed)
+    }
+
+    pub fn with_palette(
+        document: &Document,
+        palette: [(u8, u8, u8); 5],
+        alpha: f64,
+        seed: f64,
+    ) -> Result<Nebula, JsValue> {
         let canvas = document
             .create_element("canvas")?
             .dyn_into::<HtmlCanvasElement>()?;
@@ -78,16 +92,8 @@ impl Nebula {
             pixels: Vec::new(),
             width: 0,
             height: 0,
-            palette: if dark_mode {
-                PALETTE_DARK
-            } else {
-                PALETTE_LIGHT
-            },
-            alpha: if dark_mode {
-                MAX_ALPHA_DARK
-            } else {
-                MAX_ALPHA_LIGHT
-            },
+            palette,
+            alpha,
             seed: (seed * 1_000_003.0) as i32,
             updated_at: f64::NEG_INFINITY,
         })

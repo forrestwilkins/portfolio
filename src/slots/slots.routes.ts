@@ -1,0 +1,41 @@
+import express from 'express';
+import { getBearerToken } from '../auth/auth.service';
+import slotsService from './slots.service';
+
+const slotsRouter = express.Router();
+
+slotsRouter.use((_, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
+
+slotsRouter.post('/unlock', express.json(), async (req, res) => {
+  if (!slotsService.isPinValid(req.body?.pin)) {
+    res.status(401).json({ unlocked: false });
+    return;
+  }
+
+  try {
+    const token = await slotsService.issueAccessToken();
+    res.json({ unlocked: true, token });
+  } catch {
+    res.status(503).json({ unlocked: false });
+  }
+});
+
+slotsRouter.get('/reels', async (req, res) => {
+  const token = getBearerToken(req.headers.authorization);
+  try {
+    const game = await slotsService.loadAuthorizedGame(token);
+    if (!game) {
+      res.status(401).json({ unlocked: false });
+      return;
+    }
+
+    res.json({ unlocked: true, ...game });
+  } catch {
+    res.status(503).json({ unlocked: false });
+  }
+});
+
+export default slotsRouter;

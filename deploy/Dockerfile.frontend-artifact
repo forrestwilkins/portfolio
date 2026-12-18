@@ -7,7 +7,7 @@ WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 
-COPY tsconfig.json tsconfig.src.json tsconfig.view.json ./
+COPY tsconfig.json tsconfig.src.json tsconfig.view.json tsconfig.e2e.json ./
 COPY eslint.config.js vite.config.ts ./
 COPY view ./view
 

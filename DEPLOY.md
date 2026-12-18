@@ -10,10 +10,32 @@ docker compose up -d --build
 curl --fail http://127.0.0.1:${SERVER_PORT}/api/health
 ```
 
-The VPS build only copies `deploy/artifacts` into a `node:24.20.0-alpine`
-image. It never runs `npm ci`, `tsc`, `eslint`, `babel`, or `vite`.
+The production Docker build checks the backend, frontend, and home page
+WebAssembly artifacts against their sources. A stale or missing artifact stops
+the build and prints the command to rebuild it. The runtime image packages the
+verified files from `deploy/artifacts`.
 
 Do not run `docker compose down --volumes`; Redis uses a named volume.
+
+Text content that stays out of git lives in the local `content/content.yaml`
+file in the repository root. Each top-level key holds the content for one
+feature. Compose mounts `content` read-only at runtime.
+
+To enable the slot machine, set `SLOTS_PIN` in `.env` and add a `slots` key to
+`content/content.yaml`. The optional `title` sets the marquee and browser tab
+after unlocking and defaults to `Slots`. The `reels` key is a YAML list of
+three entries in display order. Each entry needs a text `label` and a nonempty
+list of text `options`:
+
+```yaml
+slots:
+  title: Sketch Session
+  reels:
+    - label: Style
+      options:
+        - Abstract
+        - Realistic
+```
 
 ## Refresh the backend bundle
 

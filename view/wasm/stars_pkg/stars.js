@@ -12,9 +12,6 @@ export class Stars {
         wasm.__wbg_stars_free(ptr, 0);
     }
     /**
-     * Colors are chosen per star from a stellar palette; `dark_mode` picks
-     * between the lit palette and dimmed variants of the same hues. `seed`
-     * lays the field out differently on each page load; pass a random value.
      * @param {HTMLCanvasElement} canvas
      * @param {boolean} dark_mode
      * @param {number} seed
@@ -210,12 +207,12 @@ function __wbg_get_imports() {
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [F64], shim_idx: 9, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h5c87fe1843c915da);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h160c75752c539e49);
             return ret;
         },
         __wbindgen_generic_0000000000000002: function(arg0, arg1) {
             // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 7, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h5df1de6e718e13f3);
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen__convert__closures_____invoke__h4aa70cd842e6e887);
             return ret;
         },
         __wbindgen_generic_0000000000000003: function(arg0, arg1) {
@@ -239,12 +236,12 @@ function __wbg_get_imports() {
     };
 }
 
-function wasm_bindgen__convert__closures_____invoke__h5df1de6e718e13f3(arg0, arg1) {
-    wasm.wasm_bindgen__convert__closures_____invoke__h5df1de6e718e13f3(arg0, arg1);
+function wasm_bindgen__convert__closures_____invoke__h4aa70cd842e6e887(arg0, arg1) {
+    wasm.wasm_bindgen__convert__closures_____invoke__h4aa70cd842e6e887(arg0, arg1);
 }
 
-function wasm_bindgen__convert__closures_____invoke__h5c87fe1843c915da(arg0, arg1, arg2) {
-    wasm.wasm_bindgen__convert__closures_____invoke__h5c87fe1843c915da(arg0, arg1, arg2);
+function wasm_bindgen__convert__closures_____invoke__h160c75752c539e49(arg0, arg1, arg2) {
+    wasm.wasm_bindgen__convert__closures_____invoke__h160c75752c539e49(arg0, arg1, arg2);
 }
 
 const StarsFinalization = (typeof FinalizationRegistry === 'undefined')

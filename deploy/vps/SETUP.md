@@ -76,11 +76,11 @@ as `SSH_ORIGINAL_COMMAND` and nothing else can run.
 
 ## 5. Point the laptop at it
 
-Add to `~/.ssh/config`:
+Add this to `~/.ssh/config`, replacing `portfolio.example.com` with your VPS hostname:
 
 ```
 Host portfolio-deploy
-  HostName forrestwilkins.com
+  HostName portfolio.example.com
   User deploy
   IdentityFile ~/.ssh/agent-1
   IdentitiesOnly yes
