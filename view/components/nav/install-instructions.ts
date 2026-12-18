@@ -16,7 +16,7 @@ export const installInstructions = (iOS: boolean) => {
   const browser = browserName(agent);
   if (iOS) {
     if (browser === 'Chrome') {
-      return 'In Chrome, tap Share on the right of the address bar, then choose Add to Home Screen and tap Add.';
+      return 'In Chrome, tap Share on the left of the address bar, then choose Add to Home Screen and tap Add.';
     }
     const share = browser ? `In ${browser}, tap Share` : 'Tap Share';
     return `${share}, choose Add to Home Screen, then tap Add. If you see Open as Web App, leave it on.`;

@@ -158,7 +158,7 @@ for (const [browser, suffix, instruction] of [
   [
     'Chrome',
     'CriOS/131.0.0.0 Mobile/15E148 Safari/604.1',
-    'In Chrome, tap Share on the right of the address bar',
+    'In Chrome, tap Share on the left of the address bar',
   ],
   ['Safari', 'Version/18.0 Mobile/15E148 Safari/604.1', 'In Safari, tap Share'],
   [
