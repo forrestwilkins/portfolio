@@ -10,7 +10,7 @@ Portfolio for Forrest Wilkins, exploring audio-visual interactive art concepts. 
 
 - Node 24.20.0
 - TypeScript
-- Express
+- Rust with Axum and Tokio
 - React/Vite
 - Tailwind CSS and shadcn/ui, alongside MUI
 - Redis
@@ -37,17 +37,16 @@ Conventions:
 - Prefer Tailwind and shadcn/ui components for new UI (style `new-york`, see `components.json`). Some existing UI, such as the top nav and theme, still uses MUI.
 - Add shadcn/ui components to `components/ui` in the same format as the existing ones. Theme colors are CSS variables in `styles/globals.css` with light and dark values.
 - For animation, use Tailwind transitions and `tw-animate-css` utilities. Use canvas with `requestAnimationFrame` for visual pieces, as the existing canvas pages do. Do not add another animation library.
-- `vite.config.ts` exposes `process.env` to the client, so never read secrets from view code. Check them on the server instead.
+- Keep secrets on the server. Never expose them through Vite or read them from view code.
 
 ## Backend architecture
 
-The Express server under `src` is organized into modules by feature, such as `auth`, `health`, `interactions`, and `slots`. When adding backend functionality, follow the structure of the existing modules:
+The Rust server lives in `api`. Run Cargo commands in that directory.
 
-- `<feature>.routes.ts` creates an Express router with thin handlers that read the request, call the service, and shape the response.
-- `<feature>.service.ts` contains the business logic as a class, exported as a single default instance.
-- Register each module's router in `app.routes.ts`, which is mounted under `/api`.
+- Register HTTP handlers under `/api` in `api/src/main.rs`. The drawing socket uses `/ws`.
+- Keep feature logic in modules such as `draw.rs` and `slots.rs`. Handlers receive shared state through Axum’s `State<AppState>`.
 - Configuration comes from `.env`. Add new variables to `.env.example` as well.
-- Text content kept out of git lives in the local `content/content.yaml`, with one top-level key per feature. Read it through `content/content.service.ts` with `getSection(key)`. The E2E stack mounts `e2e/lib/fixtures/content.yaml` in its place.
+- Text content kept out of git lives in the local `content/content.yaml`, with one top-level key per feature. Read it on the server after authorization, as in `api/src/slots.rs`. The E2E stack mounts `e2e/lib/fixtures/content.yaml` in its place.
 
 ## Home page WebAssembly
 
@@ -55,7 +54,7 @@ The home page backgrounds are Rust crates under `crates`, compiled into the comm
 
 ## Deployment artifacts
 
-The production Docker image only copies the committed artifacts in `deploy/artifacts`. After changes under `src` or `view`, those artifacts are stale until `npm run build:artifacts` is run. Do not rebuild them unless asked; mention that they need refreshing instead.
+The production Docker image only copies the committed artifacts in `deploy/artifacts`. After changes under `api` or `view`, those artifacts are stale until `npm run build:artifacts` is run. Do not rebuild them unless asked; mention that they need refreshing instead.
 
 ## Code comments
 

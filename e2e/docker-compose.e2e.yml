@@ -5,6 +5,8 @@ services:
     build:
       context: ..
       target: e2e
+      args:
+        PROFILE: dev
     ports:
       - '3310:3310'
     environment:

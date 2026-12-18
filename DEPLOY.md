@@ -1,6 +1,6 @@
 # Deploy Portfolio
 
-The repository contains the prebuilt backend bundle and the prebuilt Vite
+The repository contains the prebuilt Rust binary and the prebuilt Vite
 frontend used by the Docker image. On the VPS, clone the repository, create
 `.env` from `.env.example`, configure it, and start the Compose stack:
 
@@ -37,18 +37,18 @@ slots:
         - Realistic
 ```
 
-## Refresh the backend bundle
+## Refresh the Rust binary
 
-After changing anything under `src`, rebuild and commit the backend artifact
+After changing anything under `api`, rebuild and commit the backend artifact
 from a machine with Docker/buildx:
 
 ```bash
 npm run build:server-artifact
 ```
 
-This type checks and lints `src`, then bundles it with esbuild into a single
-ESM file at `deploy/artifacts/server/main.mjs`. Runtime dependencies are
-bundled in, so the deployed image needs no `node_modules`.
+The Dockerfile’s `server-artifact` target compiles a Linux amd64 release
+binary at `deploy/artifacts/server/portfolio-api`. Production runs it on
+Debian Bookworm. Use an amd64 host for this artifact.
 
 ## Refresh the frontend build
 
@@ -59,7 +59,9 @@ npm run build:client-artifact
 ```
 
 The output lands in `deploy/artifacts/frontend-dist` and is served as static
-files by the backend.
+files by the backend. Serve the site over HTTPS and forward WebSocket
+upgrades for `/ws`. Preserve revalidation headers on `/sw.js` and `/index.html`
+so installed clients discover releases.
 
 ## Refresh the home page WebAssembly
 

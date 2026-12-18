@@ -11,6 +11,10 @@ const ColorSchemeSync = () => {
 
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', isDarkMode);
+    const theme = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]',
+    );
+    if (theme) theme.content = isDarkMode ? '#0a0a0a' : '#ffffff';
   }, [isDarkMode]);
 
   return null;

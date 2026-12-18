@@ -6,6 +6,8 @@ import {
   DarkMode,
   Fullscreen,
   HomeRounded,
+  InstallMobile,
+  SystemUpdateAlt,
   InvertColors,
   LightModeOutlined,
   MenuRounded,
@@ -25,6 +27,7 @@ import { MouseEvent, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useIsDarkMode } from '../../hooks/shared.hooks';
 import { ripplesRef } from '../../pages/ripples/ripples.refs';
+import { usePwaStore, install, applyUpdate } from '../../store/pwa.store';
 import useAppStore from '../../store/app.store';
 import { sleep } from '../../utils/shared.utils';
 import { canvasRef } from '../shared/canvas/canvas.refs';
@@ -34,6 +37,7 @@ const TopNav = () => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [isClearLoading, setIsClearLoading] = useState(false);
 
+  const { installPrompt, update, online } = usePwaStore();
   const isCanvasPaused = useAppStore((state) => state.isCanvasPaused);
   const setIsCanvasPaused = useAppStore((state) => state.setIsCanvasPaused);
   const homeBackground = useAppStore((state) => state.homeBackground);
@@ -48,7 +52,7 @@ const TopNav = () => {
   const isDraw = location.pathname === '/draw';
   const isRipples = location.pathname === '/ripples';
   const iOS = /(iPad|iPhone|iPod)/g.test(navigator.userAgent);
-  const showClearCanvas = isRipples || isDraw;
+  const showClearCanvas = isRipples || (isDraw && online);
 
   const modeToggleText = isDarkMode ? 'Light mode' : 'Dark mode';
   const PauseIcon = isCanvasPaused ? PlayArrow : Pause;
@@ -77,10 +81,11 @@ const TopNav = () => {
   const handleClearCanvasClick = async () => {
     if (isDraw) {
       setIsClearLoading(true);
-      await fetch('/api/interactions/draw', {
+      const response = await fetch('/api/interactions/draw', {
         method: 'DELETE',
-      });
+      }).catch(() => null);
       setIsClearLoading(false);
+      if (!response?.ok) return;
     }
     ripplesRef.current = [];
     clearCanvas();
@@ -113,6 +118,7 @@ const TopNav = () => {
 
       <Box position="fixed" right="12px" top="12px" zIndex={10} display="flex">
         <IconButton
+          aria-label="Menu"
           onClick={(e: MouseEvent<HTMLButtonElement>) =>
             setAnchorEl(e.currentTarget)
           }
@@ -135,6 +141,27 @@ const TopNav = () => {
             <HomeRounded fontSize="small" sx={{ marginRight: '1.25ch' }} />
             Home
           </MenuItem>
+
+          {installPrompt && (
+            <MenuItem
+              onClick={() => {
+                setAnchorEl(null);
+                install();
+              }}
+            >
+              <InstallMobile fontSize="small" sx={{ marginRight: '1.25ch' }} />
+              Install app
+            </MenuItem>
+          )}
+          {update && (
+            <MenuItem onClick={applyUpdate}>
+              <SystemUpdateAlt
+                fontSize="small"
+                sx={{ marginRight: '1.25ch' }}
+              />
+              Reload to update
+            </MenuItem>
+          )}
 
           {isRipples && !iOS && (
             <MenuItem onClick={() => canvasRef.current?.requestFullscreen()}>

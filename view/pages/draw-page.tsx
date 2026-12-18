@@ -1,4 +1,5 @@
 import { MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { ReadyState } from 'react-use-websocket';
 import { v4 as uuidv4 } from 'uuid';
 import Canvas from '../components/shared/canvas/canvas';
 import { clearCanvas } from '../components/shared/canvas/canvas.utils';
@@ -81,7 +82,7 @@ const DrawPage = () => {
     [canvasWidth, canvasHeight, isDarkMode],
   );
 
-  const { sendMessage } = useSubscription(DRAW_CHANNEL, {
+  const { sendMessage, readyState } = useSubscription(DRAW_CHANNEL, {
     onMessage: (event) => {
       const { body }: PubSubMessage<Path> = JSON.parse(event.data);
       if (!body) {
@@ -128,14 +129,17 @@ const DrawPage = () => {
   }, [token, canvasWidth, canvasHeight, sendMessage]);
 
   useEffect(() => {
-    if (!token || !isCanvasMounted) {
+    if (!token || !isCanvasMounted || readyState !== ReadyState.OPEN) {
       return;
     }
 
-    const init = setTimeout(async () => {
+    const controller = new AbortController();
+    const load = async () => {
       const result = await fetch('/api/interactions/draw', {
+        signal: controller.signal,
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (!result.ok) return;
       const data: { message: Path }[] = await result.json();
       if (!canvasCtxRef.current) {
         return;
@@ -147,12 +151,17 @@ const DrawPage = () => {
         drawMessagePath(message, previousPath);
         previousPath = message;
       }
-    }, INIT_DEBOUNCE);
+    };
+    const init = setTimeout(
+      () => void load().catch(() => undefined),
+      INIT_DEBOUNCE,
+    );
 
     return () => {
+      controller.abort();
       clearTimeout(init);
     };
-  }, [token, isCanvasMounted, drawMessagePath]);
+  }, [token, isCanvasMounted, drawMessagePath, readyState]);
 
   useEffect(() => {
     const handleMouseLeave = () => {
