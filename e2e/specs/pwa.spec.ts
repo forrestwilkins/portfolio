@@ -151,23 +151,42 @@ test('registration failure leaves online navigation usable', async ({
   await expect(page.locator('canvas')).toBeVisible();
 });
 
-test('Install app offers iPhone instructions without a native prompt', async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'userAgent', { value: 'iPhone' });
-    window.addEventListener('beforeinstallprompt', (event) => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    });
+const iphoneAgent =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+
+for (const [browser, suffix, instruction] of [
+  [
+    'Chrome',
+    'CriOS/131.0.0.0 Mobile/15E148 Safari/604.1',
+    'In Chrome, tap Share on the right of the address bar',
+  ],
+  ['Safari', 'Version/18.0 Mobile/15E148 Safari/604.1', 'In Safari, tap Share'],
+  [
+    'an unidentified browser',
+    'Mobile/15E148 Safari/604.1',
+    'Tap Share, choose',
+  ],
+]) {
+  test(`Install app shows iPhone instructions for ${browser}`, async ({
+    page,
+  }) => {
+    await page.addInitScript((userAgent) => {
+      Object.defineProperty(navigator, 'userAgent', { value: userAgent });
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      });
+    }, `${iphoneAgent} ${suffix}`);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('menuitem', { name: 'Install app' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText(instruction);
+    await expect(dialog).toContainText('Add to Home Screen');
+    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toBeHidden();
   });
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('menuitem', { name: 'Install app' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Add to Home Screen');
-  await page.getByRole('button', { name: 'Close' }).click();
-  await expect(page.getByRole('dialog')).toBeHidden();
-});
+}
 
 test('standalone launches hide Install app', async ({ page }) => {
   await page.addInitScript(() =>
