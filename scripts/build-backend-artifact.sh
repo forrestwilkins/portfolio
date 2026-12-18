@@ -9,12 +9,12 @@ trap 'rm -rf "$temporary_dir"' EXIT
 
 docker buildx build \
   --platform linux/amd64 \
-  --file deploy/Dockerfile.backend-artifact \
+  --target server-artifact \
   --output "type=local,dest=$temporary_dir" \
   .
 
 rm -rf "$artifact_dir"
 mkdir -p "$artifact_dir"
-cp "$temporary_dir/main.mjs" "$artifact_dir/main.mjs"
+cp "$temporary_dir/portfolio-api" "$artifact_dir/portfolio-api"
 
 "$repo_root/scripts/check-artifacts.sh" write server

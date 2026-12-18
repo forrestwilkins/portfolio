@@ -2,3 +2,4 @@ dist
 deploy/artifacts
 view/wasm
 crates/*/target
+api/target

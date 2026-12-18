@@ -67,15 +67,14 @@ for target in "${targets[@]}"; do
       ;;
     server)
       dir="deploy/artifacts/server"
-      output="main.mjs"
-      sum="$(fingerprint src tsconfig.src.json eslint.config.js \
-              deploy/Dockerfile.backend-artifact "${common[@]}")"
+      output="portfolio-api"
+      sum="$(fingerprint api/src api/Cargo.toml api/Cargo.lock Dockerfile .dockerignore)"
       rebuild="npm run build:server-artifact"
       ;;
     client)
       dir="deploy/artifacts/frontend-dist"
       output="index.html"
-      sum="$(fingerprint view vite.config.ts tsconfig.src.json tsconfig.view.json \
+      sum="$(fingerprint view vite.config.ts tsconfig.view.json \
               eslint.config.js deploy/Dockerfile.frontend-artifact "${common[@]}")"
       rebuild="npm run build:client-artifact"
       ;;

@@ -3,6 +3,7 @@ import SlotsBackground from '../components/slots/slots-background';
 import SlotsGame, { type SlotGameConfig } from '../components/slots/slots-game';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
+import { usePwaStore } from '../store/pwa.store';
 import { cn } from '../utils/shared.utils';
 import '../styles/slots.css';
 
@@ -36,6 +37,7 @@ const SlotsPage = () => {
   const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const online = usePwaStore((state) => state.online);
   const pageTitle = game?.title;
 
   useEffect(() => {
@@ -65,10 +67,11 @@ const SlotsPage = () => {
   }, []);
 
   useEffect(() => {
-    if (!accessToken) {
+    if (!accessToken || !online || game) {
       return;
     }
 
+    setIsLoadingGame(true);
     const controller = new AbortController();
     const loadGame = async () => {
       try {
@@ -106,7 +109,7 @@ const SlotsPage = () => {
 
     void loadGame();
     return () => controller.abort();
-  }, [accessToken]);
+  }, [accessToken, online, game]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -145,7 +148,11 @@ const SlotsPage = () => {
   return (
     <main className="slots-scene grid min-h-svh place-items-center px-3 py-10">
       <SlotsBackground />
-      {isLoadingGame ? (
+      {!online && !game ? (
+        <p role="status">
+          You’re offline. This page will reconnect automatically.
+        </p>
+      ) : isLoadingGame ? (
         <p role="status">Checking access…</p>
       ) : game ? (
         <SlotsGame title={game.title} reels={game.reels} />
