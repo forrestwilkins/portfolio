@@ -4,7 +4,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo_root"
 
-for name in stars psych slots-scene; do
+for name in stars psych slots-scene field-guide; do
   package_dir="view/wasm/${name//-/_}_pkg"
 
   wasm-pack build "crates/$name" \

@@ -13,6 +13,11 @@ import { SLOTS_PATH } from './slots-path';
 
 const appRouter = createBrowserRouter([
   {
+    path: '/rust-in-the-age-of-ai',
+    lazy: () => import('../pages/field-guide'),
+    errorElement: <ErrorPage />,
+  },
+  {
     path: '/',
     element: <App />,
     errorElement: <ErrorPage />,

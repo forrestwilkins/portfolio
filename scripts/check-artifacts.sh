@@ -38,7 +38,7 @@ targets=("$@")
 expanded=()
 for target in "${targets[@]}"; do
   if [[ "$target" == wasm ]]; then
-    expanded+=(stars psych slots-scene)
+    expanded+=(stars psych slots-scene field-guide)
   else
     expanded+=("$target")
   fi
@@ -63,6 +63,12 @@ for target in "${targets[@]}"; do
       dir="view/wasm/slots_scene_pkg"
       output="slots_scene_bg.wasm"
       sum="$(fingerprint crates/slots-scene crates/nebula)"
+      rebuild="npm run wasm:build"
+      ;;
+    field-guide)
+      dir="view/wasm/field_guide_pkg"
+      output="field_guide_bg.wasm"
+      sum="$(fingerprint crates/field-guide)"
       rebuild="npm run wasm:build"
       ;;
     server)

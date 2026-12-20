@@ -12,6 +12,7 @@ const LINKS = [
   },
   { label: 'Live Canvas', to: '/draw' },
   { label: 'Color Grid', to: '/color-grid' },
+  { label: 'Rust in the Age of AI', to: '/rust-in-the-age-of-ai' },
   { label: 'Ripples', to: '/ripples' },
 ];
 
