@@ -30,7 +30,7 @@ common=(package.json package-lock.json .npmrc tsconfig.json .dockerignore)
 mode="${1:-check}"
 case "$mode" in
   check|write) [[ $# -gt 0 ]] && shift ;;
-  *) echo "Usage: check-artifacts.sh [check|write] [wasm|stars|psych|slots-scene|server|client ...]" >&2; exit 1 ;;
+  *) echo "Usage: check-artifacts.sh [check|write] [wasm|stars|psych|slots-scene|field-guide|server|client ...]" >&2; exit 1 ;;
 esac
 targets=("$@")
 [[ ${#targets[@]} -eq 0 ]] && targets=(wasm server client)
@@ -68,7 +68,7 @@ for target in "${targets[@]}"; do
     field-guide)
       dir="view/wasm/field_guide_pkg"
       output="field_guide_bg.wasm"
-      sum="$(fingerprint crates/field-guide)"
+      sum="$(fingerprint crates/field-guide view/pages/field-guide.tsx)"
       rebuild="npm run wasm:build"
       ;;
     server)

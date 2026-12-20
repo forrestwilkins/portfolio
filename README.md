@@ -45,6 +45,22 @@ Open the client at `http://localhost:$CLIENT_PORT` to view and interact with
 the UI. The client proxies `/api` and the WebSocket to the server on
 `$SERVER_PORT`, so both need to be running.
 
+## Isolated Rust guide preview
+
+With Docker running and the local `.env` in place, run `./dev/guide` from
+the repository root. Open [Rust in the Age of AI](http://127.0.0.1:47381/rust-in-the-age-of-ai).
+Run the same command again to rebuild after edits.
+
+The preview builds the portfolio from source under the Compose project
+`portfolio-rust-guide`. It publishes only the app on the loopback interface.
+Redis uses a private network and a separate volume. The local content
+directory is mounted read-only. The normal portfolio stack can stay up.
+
+- `GUIDE_PORT=47382 ./dev/guide` selects a different host port.
+- `./dev/guide ps` shows the running services and port.
+- `./dev/guide logs` shows the preview logs.
+- `./dev/guide down` stops and removes the preview containers while keeping their data volume.
+
 ## Installed and offline use
 
 With Docker running and `.env` configured, run `npm run docker:local`.

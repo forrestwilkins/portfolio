@@ -67,6 +67,20 @@ impl State {
         }
     }
     fn action(&mut self, a: &str) {
+        if self.page == 3 {
+            if let Some(index) = memory::STEPS
+                .iter()
+                .enumerate()
+                .position(|(i, _)| format!("{:02}", i + 1) == a)
+            {
+                self.mem = Default::default();
+                self.step = index + 1;
+                for step in &memory::STEPS[..self.step] {
+                    self.mem.act(step)
+                }
+                return;
+            }
+        }
         match a {
             "Pause motion" | "Play motion" => {
                 self.paused = !self.paused;
@@ -78,14 +92,19 @@ impl State {
             }
             "Reset" => self.reset(),
             "Step" if self.page == 3 => {
-                if self.step >= memory::STEPS.len() {
+                if self.step >= memory::STEPS.len() || self.step == 0 {
                     self.reset()
                 }
                 self.mem.act(memory::STEPS[self.step]);
                 self.step += 1
             }
             _ if a.starts_with("A · ") || a.starts_with("B · ") => self.answer = a.into(),
-            _ if self.page == 3 => self.mem.act(a),
+            _ if self.page == 3 => {
+                if !matches!(a, "Rotate left" | "Rotate right" | "Zoom in" | "Zoom out") {
+                    self.step = 0
+                }
+                self.mem.act(a)
+            }
             _ => self.lab.act(self.page, a),
         }
     }
@@ -119,9 +138,13 @@ impl State {
             let (demo, source) = if n == 3 {
                 (
                     format!(
-                        "{}<small>Trace {:02} / 10</small>{}",
-                        buttons(&["Step"]),
-                        self.step,
+                        "{}<small>{}</small>{}",
+                        format_args!("{}<div class='timeline' aria-label='Trace positions'>{}</div>",buttons(&["Step"]),memory::STEPS.iter().enumerate().map(|(i,action)|format!("<button title='{action}' aria-label='Step {:02} · {action}' aria-pressed='{}'>{:02}</button>",i+1,self.step==i+1,i+1)).collect::<String>()),
+                        if self.step == 0 {
+                            "Free play · Step starts a new trace".into()
+                        } else {
+                            format!("Trace {:02} / 10", self.step)
+                        },
                         self.mem.render()
                     ),
                     include_str!("memory.rs"),
@@ -151,14 +174,22 @@ impl State {
             let extra = match n {
                 1 => (0..3).map(evidence::chart).collect(),
                 5 => evidence::chart(3),
+                13 => evidence::references(),
                 _ => String::new(),
+            };
+            let reaction = if !self.answer.is_empty() && correct {
+                "cheer"
+            } else if !self.mem.error.is_empty() {
+                "warn"
+            } else {
+                ""
             };
             let next = if n < count {
                 link(n + 1, "Next →")
             } else {
                 link(0, "Cover ↑")
             };
-            format!("<div class='spread'><article><small>CHAPTER {n:02}　/　{count:02}</small><h1>{title}</h1>{lesson}<a href='{url}'>Further reading ↗</a>{extra}</article><aside><div class='lab'><div class='mascot'>{}</div><small>FIG. {n:02}　/　INTERACTIVE</small>{demo}<div class='keys'><button>Reset</button><button>{}</button></div><details><summary>How this works</summary><p>{}</p><pre>{}</pre></details></div><section><small>FIELD CHECK</small><h3>{question}</h3>{answers}<p role='status'>{feedback}</p></section></aside></div><footer>{}<span>{n:02} / {count:02}</span>{next}</footer>",art::crab(!self.mem.error.is_empty(),n),if completed(n){"✓ Completed"}else{"Stamp chapter"},labs::method(n),esc(source),link(n-1,"← Previous"))
+            format!("<div class='spread'><article><small>CHAPTER {n:02}　/　{count:02}</small><h1>{title}</h1><button class='jump'>Jump to lab ↓</button>{lesson}<a href='{url}'>Further reading ↗</a>{extra}</article><aside tabindex='-1'><div class='lab'><div class='mascot {reaction}'>{}</div><small>FIG. {n:02}　/　INTERACTIVE</small>{demo}<div class='keys'>{}<button>{}</button></div><details><summary>How this works</summary><p>{}</p><pre>{}</pre></details></div><section><small>FIELD CHECK</small><h3>{question}</h3>{answers}<p role='status'>{feedback}</p></section></aside></div><footer>{}<span>{n:02} / {count:02}</span>{next}</footer>",art::crab(!self.mem.error.is_empty(),n),if n==13{""}else{"<button>Reset</button>"},if completed(n){"✓ Completed"}else{"Stamp chapter"},labs::method(n),esc(source),link(n-1,"← Previous"))
         };
         format!("<style>{}</style><div class='book {}'><header><a href='/'>← Portfolio</a><details><summary>Contents</summary><nav>{toc}</nav></details><span>{progress}/{count} stamped</span><button>{pause}</button></header>{body}</div>",include_str!("style.css"),if self.paused{"still"}else{""})
     }
@@ -231,8 +262,19 @@ pub fn mount(root: HtmlElement) -> Result<Guide, JsValue> {
                     return;
                 }
                 let a = t.inner_text();
+                if a == "Jump to lab ↓" {
+                    if let Ok(Some(el)) = root.query_selector("aside") {
+                        el.scroll_into_view();
+                        let _ = el.unchecked_into::<HtmlElement>().focus();
+                    }
+                    return;
+                }
                 if a == "Copy prompt" {
                     if let Ok(Some(p)) = root.query_selector("#prompt") {
+                        if !win.is_secure_context() {
+                            t.set_inner_text("Select the prompt to copy");
+                            return;
+                        }
                         let _promise = win
                             .navigator()
                             .clipboard()

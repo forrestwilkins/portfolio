@@ -168,7 +168,7 @@ impl Lab {
                 1,
             )
         }
-        let body = match n {
+        let mut body = match n {
             1 => {
                 let roles = [
                     ["Human", "Human", "Human", "Human", "Human"],
@@ -258,7 +258,11 @@ impl Lab {
                     "Bring the permission check inside the atomic write.",
                     "Repeat the denied request and verify unchanged state. Re-run CI."
                 ][p],
-                buttons(&["Advance", "Fail validation"])
+                if p == 6 {
+                    buttons(&["Advance", "Fail validation"])
+                } else {
+                    buttons(&["Advance"])
+                }
             ),
             11 => {
                 let line = if m == 0 {
@@ -302,6 +306,45 @@ impl Lab {
             }
             _ => String::new(),
         };
+        if n == 5 {
+            let cells = [
+                ["a", "heap", "drop", "read"],
+                ["a", "heap", "drop", "drop"],
+                ["0", "1?", "—", "—"],
+                ["n", "?", "read", "—"],
+                ["255", "+1", "None", "—"],
+            ][m];
+            let mut strip = String::from("<div class='strip'>");
+            for (i, v) in cells.iter().enumerate() {
+                let style = if p == 2 && i == [3, 3, 1, 2, 2][m] {
+                    if m == 4 {
+                        "pass"
+                    } else {
+                        "bad"
+                    }
+                } else if p == 1 && i == [2, 2, 1, 1, 1][m] {
+                    "active"
+                } else {
+                    ""
+                };
+                strip += &format!("<span class='{style}'>{v}</span>")
+            }
+            body = format!("{strip}</div>{body}");
+        }
+        if n == 11 && p > 0 {
+            let mut strip = String::from("<div class='strip'>");
+            for i in 0..8 {
+                let style = if i + 1 == p {
+                    "active"
+                } else if m == 0 && i / 4 == (p - 1) / 4 {
+                    "cold"
+                } else {
+                    ""
+                };
+                strip += &format!("<span class='{style}'>{i}</span>")
+            }
+            body=format!("{strip}</div>Orange marks the current element. Blue neighbors share its line.{body}");
+        }
         let src = match n {
             6 => include_str!("scheduler.rs"),
             7 => include_str!("evidence.rs"),

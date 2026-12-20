@@ -57,7 +57,7 @@ impl Memory {
                 return;
             }
             "Use a" if !self.exclusive => "println!(\"{a}\");".into(),
-            "Move" if loan => {
+            "Move" if self.owner == 1 && loan => {
                 self.error =
                     "let b = a; → E0505 · cannot move out of a because it is borrowed".into();
                 return;
@@ -174,7 +174,7 @@ pub fn scene(m: &Memory) -> String {
         let (px, py, _) = project(x, 0., 0.);
         labels += &format!(
             "<text x='{px}' y='{}'>{}</text>",
-            py + 76.,
+            (py + 76.).min(290.),
             if side < 0. { "STACK" } else { "HEAP" }
         );
         for j in 0..=2 {
@@ -227,7 +227,10 @@ pub fn scene(m: &Memory) -> String {
                 shapes.push((
                     j,
                     depth,
-                    format!("<polygon points='{points}' fill='{}'/>", colors[f / 2]),
+                    format!(
+                        "<polygon class='layer{j}' points='{points}' fill='{}'/>",
+                        colors[f / 2]
+                    ),
                 ))
             }
             if j > 0 {
@@ -246,7 +249,7 @@ pub fn scene(m: &Memory) -> String {
                         &format!("<path d='M{a} {b} L{u} {v}' stroke='#ff8136' stroke-width='3'/>");
                     if j == 1 {
                         for i in 0..(m.readers + m.exclusive as usize).min(5) {
-                            let yy = b - 45. - i as f64 * 12.;
+                            let yy = (b - 45.).max(74.) - i as f64 * 14.;
                             links+=&format!("<path d='M{a} {yy} Q{u} {yy} {u} {v}' stroke='#69ccff' stroke-dasharray='5 3' fill='none'/><text x='{a}' y='{yy}'>{}</text>",if m.exclusive{"&amp;mut".into()}else{format!("r{}",i+1)})
                         }
                     }
@@ -269,4 +272,68 @@ fn loans() {
         }
     }
     assert_eq!(m.owner, 0);
+}
+#[test]
+fn verify_listings_with_rustc() {
+    fn compile(code: &str, diagnostic: Option<&str>) {
+        use std::{
+            io::Write,
+            process::{Command, Stdio},
+        };
+        let mut child = Command::new("rustc")
+            .args([
+                "--edition=2021",
+                "--emit=metadata",
+                "-o",
+                "target/lesson.rmeta",
+                "-",
+            ])
+            .stdin(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        writeln!(child.stdin.take().unwrap(), "fn main() {{ {code} }}").unwrap();
+        let output = child.wait_with_output().unwrap();
+        let errors = String::from_utf8_lossy(&output.stderr);
+        if let Some(id) = diagnostic {
+            assert!(!output.status.success() && errors.contains(id), "{errors}")
+        } else {
+            assert!(output.status.success(), "{errors}")
+        }
+    }
+    let mut m = Memory::default();
+    for step in STEPS {
+        m.act(step)
+    }
+    compile(&m.trace.join("\n"), None);
+    compile(
+        r#"let mut a=String::new(); let r=&a; let w=&mut a; println!("{r}");"#,
+        Some("E0502"),
+    );
+    compile(
+        r#"let a=String::new(); let b=a; println!("{a}");"#,
+        Some("E0382"),
+    );
+    compile(
+        r#"let a=String::new(); let r=&a; let b=a; println!("{r}");"#,
+        Some("E0505"),
+    );
+    compile(r#"let n:u32; println!("{n}");"#, Some("E0381"));
+    for i in [2, 5, 7, 8, 11] {
+        let listing = BOOK[i]
+            .2
+            .split_once("<pre>")
+            .unwrap()
+            .1
+            .split_once("</pre>")
+            .unwrap()
+            .0;
+        compile(
+            &listing
+                .replace("&amp;", "&")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">"),
+            None,
+        )
+    }
 }

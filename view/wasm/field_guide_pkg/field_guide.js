@@ -118,6 +118,10 @@ function __wbg_get_imports() {
             const ret = arg0.isSameNode(arg1);
             return ret;
         },
+        __wbg_isSecureContext_86f8bb4ceb0b49bf: function(arg0) {
+            const ret = arg0.isSecureContext;
+            return ret;
+        },
         __wbg_item_adf6c9a98cc42542: function(arg0, arg1) {
             const ret = arg0.item(arg1 >>> 0);
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
@@ -163,6 +167,9 @@ function __wbg_get_imports() {
         __wbg_removeEventListener_4c9706814dcfaf79: function() { return handleError(function (arg0, arg1, arg2, arg3) {
             arg0.removeEventListener(getStringFromWasm0(arg1, arg2), arg3);
         }, arguments); },
+        __wbg_scrollIntoView_cd4b3768d08abd9f: function(arg0) {
+            arg0.scrollIntoView();
+        },
         __wbg_scrollTo_7819e59a92b20e23: function(arg0, arg1, arg2) {
             arg0.scrollTo(arg1, arg2);
         },
@@ -178,6 +185,9 @@ function __wbg_get_imports() {
         }, arguments); },
         __wbg_set_innerHTML_ffa3d7ec0128d447: function(arg0, arg1, arg2) {
             arg0.innerHTML = getStringFromWasm0(arg1, arg2);
+        },
+        __wbg_set_innerText_fc1e11259abea237: function(arg0, arg1, arg2) {
+            arg0.innerText = getStringFromWasm0(arg1, arg2);
         },
         __wbg_static_accessor_GLOBAL_8eb4cd83130a11a0: function() {
             const ret = typeof global === 'undefined' ? null : global;

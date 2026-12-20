@@ -10,9 +10,9 @@ const LINKS = [
     to: 'https://praxis-app.org/i/4ed2a9ec',
     external: true,
   },
+  { label: 'Rust in the Age of AI', to: '/rust-in-the-age-of-ai' },
   { label: 'Live Canvas', to: '/draw' },
   { label: 'Color Grid', to: '/color-grid' },
-  { label: 'Rust in the Age of AI', to: '/rust-in-the-age-of-ai' },
   { label: 'Ripples', to: '/ripples' },
 ];
 

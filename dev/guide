@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+compose=(docker compose -p portfolio-rust-guide -f docker-compose.yml -f dev/docker-compose.local.yml -f dev/docker-compose.guide.yml)
+
+case "${1:-up}" in
+  up)
+    "${compose[@]}" up -d --build --wait
+    address=$("${compose[@]}" port app "$("${compose[@]}" exec -T app printenv SERVER_PORT)")
+    printf 'http://%s/rust-in-the-age-of-ai\n' "$address"
+    ;;
+  down|ps|logs) "${compose[@]}" "$1" ;;
+  *) echo "Usage: ./dev/guide [up|down|ps|logs]" >&2; exit 1 ;;
+esac

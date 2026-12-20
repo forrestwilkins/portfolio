@@ -53,3 +53,11 @@ fn evidence() {
         assert!(s.values.iter().all(|v| v.1 >= 0.));
     }
 }
+
+pub fn references() -> String {
+    let entries = STUDIES
+        .iter()
+        .map(|s| format!("<li>{} · <a href='{}'>{}</a></li>", s.date, s.url, s.title))
+        .collect::<String>();
+    format!("<section><h2>Research references</h2><p>Reviewed 20 December 2026. See <a href='#production'>chapter seven</a> for evidence selection and chart methodology.</p><ul>{entries}</ul></section>")
+}
