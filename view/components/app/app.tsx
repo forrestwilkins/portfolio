@@ -3,42 +3,62 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import useAppStore from '../../store/app.store';
+import { usePwaStore } from '../../store/pwa.store';
 import theme from '../../styles/theme';
 import { getToneJS } from '../../utils/audio.utils';
 import { isTouchDevice } from '../../utils/shared.utils';
 import ColorSchemeSync from './color-scheme-sync';
 import Layout from './layout';
 
+const readToken = () => {
+  try {
+    return localStorage.getItem('token');
+  } catch {
+    return null;
+  }
+};
+
 const App = () => {
-  const {
-    isAudioEnabled,
-    setIsAppLoading,
-    setIsAudioEnabled,
-    setToken,
-    token,
-  } = useAppStore((state) => state);
+  const { isAudioEnabled, setIsAudioEnabled, setToken, token } = useAppStore(
+    (state) => state,
+  );
+
+  const online = usePwaStore((state) => state.online);
 
   useEffect(() => {
-    if (token) {
-      return;
-    }
-
-    const tokenFromStorage = localStorage.getItem('token');
-    if (tokenFromStorage) {
-      setToken(tokenFromStorage);
-      setIsAppLoading(false);
-      return;
-    }
-
+    if (token || !online) return;
+    const controller = new AbortController();
+    let retry: number | undefined;
     const init = async () => {
-      const result = await fetch('/api/auth', { method: 'POST' });
+      const stored = readToken();
+      if (stored) {
+        setToken(stored);
+        return;
+      }
+
+      const result = await fetch('/api/auth', {
+        method: 'POST',
+        signal: controller.signal,
+      });
+      if (!result.ok) throw new Error('Cannot start a session');
       const data: { token: string } = await result.json();
-      localStorage.setItem('token', data.token);
-      setIsAppLoading(false);
-      setToken(data.token);
+      if (!controller.signal.aborted) {
+        setToken(data.token);
+        localStorage.setItem('token', data.token);
+      }
     };
-    init();
-  }, [token, setToken, setIsAppLoading]);
+    const connect = () => {
+      void init().catch(() => {
+        if (!controller.signal.aborted)
+          retry = window.setTimeout(connect, 5000);
+      });
+    };
+    connect();
+    return () => {
+      controller.abort();
+      window.clearTimeout(retry);
+    };
+  }, [token, setToken, online]);
 
   useEffect(() => {
     const enableAudio = async () => {

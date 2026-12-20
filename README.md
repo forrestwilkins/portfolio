@@ -4,6 +4,9 @@ Portfolio for Forrest Wilkins - Exploring audio-visual interactive art concepts
 
 ## Installation
 
+Install [Rust](https://rustup.rs) with Cargo for the Axum server in `api`.
+The Docker build uses Rust 1.94. Node runs Vite and the Playwright suite.
+
 The required Node version is pinned in `.nvmrc` and `package.json` engines. `npm install` will refuse to run on any other version.
 
 ```bash
@@ -42,6 +45,35 @@ Open the client at `http://localhost:$CLIENT_PORT` to view and interact with
 the UI. The client proxies `/api` and the WebSocket to the server on
 `$SERVER_PORT`, so both need to be running.
 
+## Installed and offline use
+
+With Docker running and `.env` configured, run `npm run docker:local`.
+This starts Redis and builds the Rust server and production client from
+source for the local Docker architecture, including on Apple Silicon.
+It uses your normal Redis volume and `content` directory. Stop any host
+server using the same port first.
+
+Visit `http://localhost:3300` (or the `SERVER_PORT` in `.env`). Rerun
+`npm run docker:local` after source changes. Stop the stack with
+`docker compose stop`. The Vite dev server leaves service workers disabled.
+Deployed installations require HTTPS.
+
+Choose **Install app** in the top-right menu to open the browser’s install
+prompt or see instructions for your device. The installed app hides this option.
+The menu offers **Reload to update** when a new worker is waiting.
+
+After the first online load finishes caching, the home backgrounds, Color Grid,
+Ripples and sound experiments work offline. Live Canvas and protected content
+need a connection and reopen automatically when the browser comes online.
+API responses stay out of the offline cache.
+
+## Testing
+
+Run `npm run lint` and `npx tsc -b` at the root. Run `cargo fmt --check`,
+`cargo clippy` and `cargo test` in `api`. With Docker running, use
+`npm run test:e2e:install` once and `npm run test:e2e` to test the Rust server,
+Redis and production client together.
+
 ## Home page backgrounds
 
 The home page has two animated backgrounds, switchable from the top-right menu.
@@ -72,7 +104,7 @@ Docker build on the server only copies files. Both scripts run the real build
 inside Docker and require [Docker](https://docs.docker.com/engine/install).
 
 ```bash
-# Bundle the backend into deploy/artifacts/server
+# Compile the backend into deploy/artifacts/server
 $ npm run build:server-artifact
 
 # Build the frontend into deploy/artifacts/frontend-dist

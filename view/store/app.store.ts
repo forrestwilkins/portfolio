@@ -17,27 +17,21 @@ interface AppState {
   token: string | null;
   isAudioEnabled: boolean;
   isCanvasPaused: boolean;
-  isAppLoading: boolean;
   homeBackground: HomeBackground;
   setToken(token: string): void;
   setIsAudioEnabled(isAudioEnabled: boolean): void;
   setIsCanvasPaused(isCanvasPaused: boolean): void;
-  setIsAppLoading(isAppLoading: boolean): void;
   setHomeBackground(homeBackground: HomeBackground): void;
 }
 
 const useAppStore = create<AppState>((set) => ({
   token: null,
-  isAppLoading: true,
   isAudioEnabled: false,
   isCanvasPaused: false,
   homeBackground: readHomeBackground(),
 
   setToken(token) {
     set({ token });
-  },
-  setIsAppLoading(isAppLoading) {
-    set({ isAppLoading });
   },
   setIsAudioEnabled(isAudioEnabled) {
     set({ isAudioEnabled });

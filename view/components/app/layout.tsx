@@ -1,8 +1,9 @@
-import { Box, Container, LinearProgress, SxProps } from '@mui/material';
+import { Box, Container, SxProps } from '@mui/material';
 import { ReactNode } from 'react';
 import { useLocation, useMatch } from 'react-router-dom';
 import { SLOTS_PATH } from '../../routes/slots-path';
 import useAppStore from '../../store/app.store';
+import { usePwaStore } from '../../store/pwa.store';
 import TopNav from '../nav/top-nav';
 
 interface Props {
@@ -11,22 +12,41 @@ interface Props {
 }
 
 const Layout = ({ children, sx }: Props) => {
-  const isLoading = useAppStore((state) => state.isAppLoading);
+  const token = useAppStore((state) => state.token);
+  const online = usePwaStore((state) => state.online);
   const { pathname } = useLocation();
   const isSlots = useMatch(SLOTS_PATH);
 
-  if (isLoading) {
-    return <LinearProgress sx={{ height: '100vh' }} />;
-  }
+  const isDraw = pathname === '/draw';
+  const unavailable = isDraw && (!online || !token);
 
   const renderContent = () => (
     <>
       {!isSlots && <TopNav />}
-      {children}
+      {unavailable ? (
+        <div
+          className="flex min-h-dvh items-center justify-center text-center"
+          role="status"
+        >
+          {online
+            ? 'Connecting to Live Canvas…'
+            : 'You’re offline. This page will reconnect automatically.'}
+        </div>
+      ) : (
+        children
+      )}
+      {!online && !unavailable && !isSlots && (
+        <span
+          role="status"
+          className="bg-background/90 fixed bottom-3 left-3 rounded px-2 py-1 font-mono text-xs"
+        >
+          Offline
+        </span>
+      )}
     </>
   );
 
-  if (pathname === '/ripples' || isSlots) {
+  if (pathname === '/ripples' || isSlots || unavailable) {
     return <Box sx={sx}>{renderContent()}</Box>;
   }
   return <Container sx={sx}>{renderContent()}</Container>;

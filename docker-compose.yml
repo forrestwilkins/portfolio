@@ -1,6 +1,7 @@
 services:
   app:
     container_name: portfolio
+    platform: linux/amd64
     build:
       context: .
       target: production

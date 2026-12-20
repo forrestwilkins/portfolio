@@ -369,8 +369,10 @@ test('a supported result unlocks a timer that chimes once on expiry', async ({
   await page.clock.pauseAt(new Date(time.getTime() + 10_000));
   await start.click();
   await expect(card.getByRole('button', { name: 'Running…' })).toBeDisabled();
+  await page.context().setOffline(true);
   await page.clock.fastForward(14_000);
   await expect(readout).toHaveText('0:01');
+  await page.context().setOffline(false);
   expect(oscillatorStarts).toHaveLength(0);
   await page.clock.fastForward(1000);
   await expect(readout).toHaveText('0:00');

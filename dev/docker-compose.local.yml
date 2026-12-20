@@ -1,0 +1,7 @@
+services:
+  app:
+    platform: !reset null
+    build:
+      target: e2e
+      args:
+        PROFILE: dev
