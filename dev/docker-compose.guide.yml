@@ -1,0 +1,10 @@
+services:
+  app:
+    container_name: !reset null
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:${GUIDE_PORT:-47381}:${SERVER_PORT}"
+  cache:
+    container_name: !reset null
+    restart: "no"
+    ports: !reset []

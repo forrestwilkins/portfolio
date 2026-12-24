@@ -1,0 +1,15 @@
+{
+  "name": "field-guide",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "field_guide_bg.wasm",
+    "field_guide.js",
+    "field_guide.d.ts"
+  ],
+  "main": "field_guide.js",
+  "types": "field_guide.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
